@@ -24,7 +24,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 | R13 | T7, T11 |
 | R14, R15, R16 | T7 |
 | R17 | T6 |
-| R18, R19 | T8 |
+| R18, R19 | T8, T11 |
 | R20, R21 | T9 |
 | R22 | T1, T2 |
 | R23 | T1 |
@@ -196,7 +196,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
   - Risks: Lighthouse scores vary by a few points between runs. Run it three times and use the median, and put all three scores in the pull request. Lighthouse needs Chrome's system libraries on the box, which `npx playwright install --with-deps chromium` provides.
 
 ## M1-T11: Real-phone check
-- Serves: R3, R11, R13, R25
+- Serves: R3, R11, R13, R18, R19, R25
 - Depends on: M1-T9, M1-T10, a hosted build Didit's phones can open
 - Owner: QA, with Didit holding the phones
 - Devices: Didit's iPhone 13 with Safari (decisions/2026-12-07-test-devices.md). The Android criteria below are reported as not run until an Android phone is available, never as passed.
@@ -207,6 +207,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
   - [ ] Draft survives a quick tab close (iPhone 13, Safari, normal tab): type a new line ending in a unique word, then within 1 second close the tab from the tab switcher. Open the site in a new tab: the field shows the full text, including the unique word. Repeat 3 times; it passes only if all 3 keep the text.
   - [ ] Draft in a private tab (iPhone 13, Safari, private browsing): typing, the preview and the clear action work with no error shown. Reloading the same private tab shows the typed text if Safari kept it, or an empty field, with no error either way. After closing every private tab and opening the site in a new private tab, the field is empty. The draft typed in private never appears in a normal tab.
   - [ ] 20 pages at 9:16 (iPhone 13, Safari, normal tab): choose the 9:16 size and paste text long enough to split into exactly 20 pages (QA records the text used in the run summary). Scroll through the preview: all 20 pages show their text, none is blank or white, and Safari does not reload the page or show "A problem repeatedly occurred". Then share or download the 20 images: all 20 arrive, in order, and none is blank. Repeat once after switching sizes from 4:5 to 9:16 with the text already in place.
+  - [ ] Alt text into X (iPhone 13, Safari, then the X app or x.com): paste the sample, tap the copy button next to page 1, and the page confirms the copy. Attach page 1's image to an X post, open its alt text field, and paste: the field holds exactly page 1's text, with line breaks and emoji intact and nothing extra. Repeat for the last page. With a page whose text is over 1,000 characters (QA records the text used), the page shows the too-long notice, and the pasted alt text fits in X's field, ending on a whole word.
 - Plan:
   - Approach: Manual check by QA with Didit holding the phones. Didit hosts a build of `main` after M1-T9 and M1-T10 merge (Dev never deploys), for example on Cloudflare Pages, and shares the URL. QA writes a step-by-step script into the run summary: open the URL; check every emoji in the emoji list in the preview and in the exported image; share the 20-page text into X and check order; then time paste-to-share five times per phone, from tapping the empty field to X's compose screen showing all images, using the phone's screen recording to read the times off. Record phone models and OS versions.
   - Files: none in `src/`. QA's run summary in `.factory/runs/` and any lessons.
