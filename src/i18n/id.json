@@ -8,5 +8,12 @@
   "lang.id": "ID",
   "lang.en": "EN",
   "lang.id.name": "Bahasa Indonesia",
-  "lang.en.name": "English"
+  "lang.en.name": "English",
+  "size.label": "Ukuran gambar",
+  "size.4:5.name": "4:5, potret",
+  "size.1:1.name": "1:1, persegi",
+  "size.9:16.name": "9:16, story",
+  "preview.label": "Pratinjau",
+  "preview.empty": "Halamanmu akan muncul di sini.",
+  "mark.text": "ditulis di Coret"
 }
