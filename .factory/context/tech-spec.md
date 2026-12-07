@@ -2,7 +2,7 @@ Status: approved
 
 # Tech spec: Coret
 
-Written by Tech Lead from the approved PRD (`context/prd.md`). Didit changes the status line to approved. Decisions: `decisions/2026-12-07-rendering.md` (proposed), `decisions/2026-12-07-tooling.md` (proposed), `decisions/2026-12-07-x-limits.md`.
+Written by Tech Lead from the approved PRD (`context/prd.md`). Didit changes the status line to approved. Decisions: `decisions/2026-12-07-rendering.md` (approved), `decisions/2026-12-07-tooling.md` (approved), `decisions/2026-12-07-x-limits.md`.
 
 ## Stack and why
 - **Vite + React + TypeScript, static site** (brief). Static hosting on Cloudflare Pages or Vercel, with no server code.
