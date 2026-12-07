@@ -1,0 +1,12 @@
+{
+  "app.title": "Coret",
+  "app.tagline": "Paste your writing, turn it into post-ready images.",
+  "note.label": "Note",
+  "note.placeholder": "Write or paste your note here…",
+  "app.privacy": "Everything happens on your device. Nothing is sent to a server.",
+  "lang.label": "Language",
+  "lang.id": "ID",
+  "lang.en": "EN",
+  "lang.id.name": "Bahasa Indonesia",
+  "lang.en.name": "English"
+}

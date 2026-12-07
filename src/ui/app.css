@@ -19,7 +19,6 @@ body {
     sans-serif;
   color: #1f1f1f;
   background: #fbfaf7;
-  overflow-x: hidden;
 }
 
 .page {
@@ -31,6 +30,48 @@ body {
   min-height: 100dvh;
   margin: 0 auto;
   padding: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header-text {
+  min-width: 0;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid #d9d6cf;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lang-option {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-option[aria-pressed='true'] {
+  background: #1f1f1f;
+  color: #fff;
+}
+
+.lang-option:focus-visible {
+  outline: 2px solid #3d6df2;
+  outline-offset: -2px;
 }
 
 .title {

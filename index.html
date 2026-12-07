@@ -3,21 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{t:app.title}}</title>
-    <meta name="description" content="{{t:app.tagline}}" />
+    <title data-i18n="app.title">{{t:app.title}}</title>
+    <meta name="description" data-i18n-content="app.tagline" content="{{t:app.tagline}}" />
     <script type="module" src="/src/main.tsx"></script>
   </head>
   <body>
     <main class="page">
       <header class="header">
-        <h1 class="title">{{t:app.title}}</h1>
-        <p class="tagline">{{t:app.tagline}}</p>
+        <div class="header-text">
+          <h1 class="title" data-i18n="app.title">{{t:app.title}}</h1>
+          <p class="tagline" data-i18n="app.tagline">{{t:app.tagline}}</p>
+        </div>
+        <div id="lang-root" class="lang-root"></div>
       </header>
-      <label class="visually-hidden" for="note">{{t:note.label}}</label>
+      <label class="visually-hidden" for="note" data-i18n="note.label">{{t:note.label}}</label>
       <textarea
         id="note"
         class="note"
         placeholder="{{t:note.placeholder}}"
+        data-i18n-placeholder="note.placeholder"
         autocapitalize="sentences"
         spellcheck="true"
       ></textarea>

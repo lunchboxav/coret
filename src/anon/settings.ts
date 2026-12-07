@@ -1,0 +1,62 @@
+// Anonymous-first settings kept on the device. This folder imports nothing
+// from the rest of the app, so these types are defined here and re-exported.
+
+export type Lang = 'id' | 'en';
+export type PageSize = '4:5' | '1:1' | '9:16';
+
+export interface Settings {
+  v: 1;
+  size: PageSize;
+  lang: Lang;
+}
+
+export const SETTINGS_KEY = 'coret:settings';
+
+const LANGS: readonly Lang[] = ['id', 'en'];
+const SIZES: readonly PageSize[] = ['4:5', '1:1', '9:16'];
+
+export function defaultSettings(): Settings {
+  return { v: 1, size: '4:5', lang: 'id' };
+}
+
+function storage(): Storage | null {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Reads saved settings. Anything missing, unreadable or unknown falls back to the default, silently. */
+export function loadSettings(store: Storage | null = storage()): Settings {
+  const fallback = defaultSettings();
+  try {
+    const raw = store?.getItem(SETTINGS_KEY);
+    if (!raw) return fallback;
+    const data: unknown = JSON.parse(raw);
+    if (typeof data !== 'object' || data === null) return fallback;
+    const { v, size, lang } = data as Record<string, unknown>;
+    if (v !== 1) return fallback;
+    return {
+      v: 1,
+      size: SIZES.includes(size as PageSize) ? (size as PageSize) : fallback.size,
+      lang: LANGS.includes(lang as Lang) ? (lang as Lang) : fallback.lang,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+/** Saves a change to the settings. Failures (private mode, full storage) are ignored. */
+export function saveSettings(
+  change: Partial<Omit<Settings, 'v'>>,
+  store: Storage | null = storage(),
+): Settings {
+  const next: Settings = { ...loadSettings(store), ...change, v: 1 };
+  try {
+    store?.setItem(SETTINGS_KEY, JSON.stringify(next));
+  } catch {
+    // Nothing to do: the app keeps working without saved settings.
+  }
+  return next;
+}

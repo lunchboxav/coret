@@ -18,7 +18,8 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npx vite preview --port 4173 --strictPort',
     url: 'http://localhost:4173',
-    reuseExistingServer: !process.env.CI,
+    // Always a fresh build: a preview server left on 4173 would serve stale code.
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });
