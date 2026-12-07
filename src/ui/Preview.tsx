@@ -8,6 +8,7 @@ import { exportPages } from '../render/exportPng';
 import { fontsReady, measureText } from '../render/fonts';
 import { CopyAltButton } from './CopyAltButton';
 import { ExportError } from './ExportError';
+import { ShareBar } from './ShareBar';
 
 const PREVIEW_DELAY_MS = 150;
 
@@ -30,8 +31,8 @@ interface Exported {
   from: LayoutResult;
   lang: Lang;
   attempt: number;
-  /** Object URLs of the PNGs, in page order, or null when making them failed. */
-  urls: string[] | null;
+  /** The PNGs and their object URLs, in page order, or null when making them failed. */
+  images: { blobs: Blob[]; urls: string[] } | null;
 }
 
 /** Follows the note field and shows every page, drawn at full size and shrunk with CSS. */
@@ -81,10 +82,10 @@ export function Preview({ size, lang }: Props) {
       (blobs) => {
         if (cancelled || !blobs) return;
         urls = blobs.map((blob) => URL.createObjectURL(blob));
-        setExported({ from: result, lang, attempt, urls });
+        setExported({ from: result, lang, attempt, images: { blobs, urls } });
       },
       () => {
-        if (!cancelled) setExported({ from: result, lang, attempt, urls: null });
+        if (!cancelled) setExported({ from: result, lang, attempt, images: null });
       },
     );
     return () => {
@@ -98,7 +99,7 @@ export function Preview({ size, lang }: Props) {
       ? exported
       : null;
   const exportState =
-    pages.length === 0 ? 'empty' : !current ? 'working' : current.urls ? 'ready' : 'error';
+    pages.length === 0 ? 'empty' : !current ? 'working' : current.images ? 'ready' : 'error';
 
   return (
     <section
@@ -107,13 +108,14 @@ export function Preview({ size, lang }: Props) {
       data-page-count={pages.length}
       data-export={exportState}
     >
+      <ShareBar pageCount={pages.length} blobs={current?.images?.blobs ?? null} />
       {exportState === 'error' && <ExportError onRetry={() => setAttempt((n) => n + 1)} />}
       {pages.length === 0 ? (
         <p className="preview-empty">{t('preview.empty')}</p>
       ) : (
         <ol className={`preview-pages preview-${result.size.replace(':', '-')}`}>
           {pages.map((page) => (
-            <li key={page.index} data-export-url={current?.urls?.[page.index]}>
+            <li key={page.index} data-export-url={current?.images?.urls[page.index]}>
               <PageCanvas page={page} size={result.size} lang={lang} />
               <CopyAltButton
                 key={`${lang}:${page.text}`}
