@@ -6,8 +6,8 @@ Goal: an approved PRD and tech spec before any code is written.
 - Owner: PM
 - Depends on: none
 - Acceptance criteria:
-  - [ ] A list of gaps, contradictions and uncheckable success criteria is sent to Boss.
-  - [ ] Each of the brief's five open questions has an owner (PM, Tech Lead or Didit).
+  - [x] A list of gaps, contradictions and uncheckable success criteria is sent to Boss. (context/brief-critique.md)
+  - [x] Each of the brief's five open questions has an owner (PM, Tech Lead or Didit).
   - [ ] Didit has answered every item, and the brief is updated.
 
 ## M0-T2: Write the PRD
