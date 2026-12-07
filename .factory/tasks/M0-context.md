@@ -23,10 +23,10 @@ Goal: an approved PRD and tech spec before any code is written.
 - Owner: Tech Lead
 - Depends on: M0-T2
 - Acceptance criteria:
-  - [ ] context/tech-spec.md exists, including the test command.
-  - [ ] The rendering choice (DOM-to-image library vs direct canvas) is made from a small spike tested on iOS Safari and Chrome Android, and recorded in decisions/.
-  - [ ] X's 4:5 display in multi-image posts and its alt-text length limit are checked against current sources and noted in the spec.
-  - [ ] context/conventions.md has real commands.
+  - [x] context/tech-spec.md exists, including the test command.
+  - [ ] The rendering choice (DOM-to-image library vs direct canvas) is made from a small spike tested on iOS Safari and Chrome Android, and recorded in decisions/. (Direct canvas is chosen and recorded as proposed in decisions/2026-12-07-rendering.md. The spike passed in WebKit and Chromium mobile emulation. The real-phone run by Didit is still to do.)
+  - [x] X's 4:5 display in multi-image posts and its alt-text length limit are checked against current sources and noted in the spec. (decisions/2026-12-07-x-limits.md: 20 images, carousel display, 1,000-character alt text)
+  - [x] context/conventions.md has real commands.
   - [ ] Its first line is "Status: approved" (set by Didit).
 
 ## M0-T4: Plan Milestone 1

@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coret rendering spike</title>
+<style>
+@font-face{font-family:"CoretInter";src:url(inter.woff2) format("woff2");font-display:block}
+body{font:14px system-ui;margin:12px}
+.page{width:1080px;height:1350px;box-sizing:border-box;padding:96px;background:#fbf8f1;color:#222;
+ font:400 44px/64px "CoretInter","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
+.mark{position:absolute;right:96px;bottom:40px;font-size:26px;line-height:32px;color:#8a8273}
+#stage{position:absolute;left:-99999px;top:0}
+pre{white-space:pre-wrap;font-size:12px}
+</style></head><body>
+<h3>Coret rendering spike</h3>
+<button id="run">Run spike</button>
+<pre id="out">Tap "Run spike".</pre>
+<div id="thumbs"></div>
+<div id="stage"></div>
+<script src="h2i.js"></script>
+<script type="module">
+import { domToCanvas } from './ms.mjs';
+const W=1080,H=1350,PAD=96,FS=44,LH=64,MARK="ditulis di Coret";
+const FONT=`400 ${FS}px CoretInter, "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji", sans-serif`;
+const EMOJI="👋🏽 🇮🇩 👨‍👩‍👧‍👦 🫶🏾 🧑🏻‍💻 ❤️‍🔥 🫠";
+const SAMPLE=`Kadang aku mikir, kenapa ya kita selalu nunggu waktu yang pas buat ngomong hal-hal penting? ${EMOJI}\n\nPadahal waktu yang pas itu nggak pernah ada. https://contoh.example.com/artikel/yang-sangat-panjang-sekali-banget #pertanggungjawabannya @kotakmakan\n\n`.repeat(6);
+const out=document.getElementById('out');const log=s=>{out.textContent+="\n"+s};
+const seg=new Intl.Segmenter('id',{granularity:'grapheme'});
+// ---- layout: our own line breaker, shared by preview and export ----
+function layout(ctx,text){
+  ctx.font=FONT;const maxW=W-2*PAD;const lines=[];
+  for(const para of text.split('\n')){
+    if(para===''){lines.push({t:'',paraEnd:true});continue;}
+    const words=para.split(/(\s+)/);let cur='';
+    const push=(t,end)=>lines.push({t,paraEnd:end,sentEnd:/[.!?…]["”']?$/.test(t.trim())});
+    for(const w of words){
+      const test=cur+w;
+      if(ctx.measureText(test).width<=maxW){cur=test;continue;}
+      if(cur.trim())push(cur.trimEnd(),false);cur='';
+      if(ctx.measureText(w).width>maxW){ // long word: wrap by grapheme within page
+        let piece='';for(const {segment:g} of seg.segment(w)){if(ctx.measureText(piece+g).width>maxW){push(piece,false);piece=g}else piece+=g}
+        cur=piece;
+      } else cur=w.trimStart();
+    }
+    push(cur.trimEnd(),true);
+  }
+  // paginate with paragraph > sentence > line preference
+  const per=Math.floor((H-2*PAD-40)/LH);const pages=[];let i=0;
+  while(i<lines.length){
+    while(i<lines.length&&lines[i].t===''&&lines[i].paraEnd)i++; if(i>=lines.length)break;
+    let end=Math.min(i+per,lines.length);
+    if(end<lines.length){let b=-1;for(let k=end-1;k>i;k--)if(lines[k].paraEnd){b=k+1;break}
+      if(b<0)for(let k=end-1;k>i;k--)if(lines[k].sentEnd){b=k+1;break} if(b>i)end=b;}
+    pages.push(lines.slice(i,end).map(l=>l.t));i=end;
+  }
+  return pages;
+}
+function drawPage(lines){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#fbf8f1';x.fillRect(0,0,W,H);x.fillStyle='#222';x.font=FONT;x.textBaseline='alphabetic';
+  lines.forEach((t,k)=>x.fillText(t,PAD,PAD+FS+k*LH));
+  x.font='400 26px CoretInter, sans-serif';x.fillStyle='#8a8273';x.textAlign='right';x.fillText(MARK,W-PAD,H-48);
+  return c;
+}
+function colorPixels(c,y0,y1){ // count saturated pixels: proxy for colour emoji rendered
+  const d=c.getContext('2d').getImageData(0,y0,W,y1-y0).data;let n=0;
+  for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);if(mx-mn>60)n++}return n;
+}
+async function hashCanvas(c){const b=await new Promise(r=>c.toBlob(r,'image/png'));const h=await crypto.subtle.digest('SHA-256',await b.arrayBuffer());return [...new Uint8Array(h)].slice(0,6).map(v=>v.toString(16).padStart(2,'0')).join('')+` ${Math.round(b.size/1024)}KB`}
+function emojiCanvasOnly(){const c=document.createElement('canvas');c.width=W;c.height=200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,200);x.font=FONT;x.fillStyle='#222';x.fillText(EMOJI,PAD,120);return c}
+function domPage(lines){const d=document.createElement('div');d.className='page';d.textContent=lines.join('\n');const m=document.createElement('div');m.className='mark';m.textContent=MARK;d.appendChild(m);return d}
+document.getElementById('run').onclick=async()=>{
+  out.textContent='UA: '+navigator.userAgent+`\ncanShare files: ${!!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}))}`;
+  const t0=performance.now();await document.fonts.load(FONT,'Aa');await document.fonts.ready;
+  log(`font load: ${(performance.now()-t0).toFixed(0)}ms, CoretInter loaded: ${document.fonts.check('44px CoretInter')}`);
+  const c0=document.createElement('canvas').getContext('2d');
+  const t1=performance.now();const pages=layout(c0,SAMPLE);log(`layout: ${pages.length} pages in ${(performance.now()-t1).toFixed(0)}ms`);
+  // A: direct canvas
+  const tA=performance.now();const canv=pages.map(drawPage);const blobsA=await Promise.all(canv.map(c=>new Promise(r=>c.toBlob(r,'image/png'))));
+  log(`A canvas: ${pages.length} PNGs in ${(performance.now()-tA).toFixed(0)}ms, size ${canv[0].width}x${canv[0].height}`);
+  log(`A emoji colour px (emoji-only strip): ${colorPixels(emojiCanvasOnly(),0,200)}`);
+  log(`A deterministic: ${await hashCanvas(drawPage(pages[0]))} vs ${await hashCanvas(drawPage(pages[0]))}`);
+  // B1/B2: DOM capture of the same page
+  const stage=document.getElementById('stage');
+  for(const [name,fn] of [['B1 html-to-image',el=>htmlToImage.toCanvas(el,{pixelRatio:1,width:W,height:H})],['B2 modern-screenshot',el=>domToCanvas(el,{scale:1,width:W,height:H})]]){
+    try{
+      stage.innerHTML='';const el=domPage(pages[0]);stage.appendChild(el);
+      const lineCount=Math.round((el.scrollHeight-2*PAD)/LH); // DOM's own wrap vs ours
+      const tB=performance.now();const first=await fn(el);const tFirst=performance.now()-tB;
+      const second=await fn(el);(window.__imgs=window.__imgs||{})[name]=first.toDataURL('image/png');
+      const strip=document.createElement('canvas');strip.width=W;strip.height=H;strip.getContext('2d').drawImage(first,0,0,W,H);
+      log(`${name}: first ${tFirst.toFixed(0)}ms, size ${first.width}x${first.height}, colour px p1 ${colorPixels(strip,0,H)}, hash1 ${await hashCanvas(first)} hash2 ${await hashCanvas(second)}, DOM lines ~${lineCount} vs ours ${pages[0].length}`);
+    }catch(e){log(`${name}: ERROR ${e&&e.message||e}`)}
+  }
+  log(`A colour px p1: ${colorPixels(canv[0],0,H)}`);
+  const th=document.getElementById('thumbs');th.innerHTML='';canv.slice(0,2).forEach(c=>{c.style.width='45%';c.style.margin='2px';th.appendChild(c)});
+  (window.__imgs=window.__imgs||{})['A canvas']=canv[0].toDataURL('image/png');window.__done=true;
+};
+</script></body></html>

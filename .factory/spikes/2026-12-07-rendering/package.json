@@ -1,0 +1,15 @@
+{
+  "name": "coret-rendering-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "cp node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2 inter.woff2 && cp node_modules/html-to-image/dist/html-to-image.js h2i.js && cp node_modules/modern-screenshot/dist/index.mjs ms.mjs",
+    "spike": "node run.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5",
+    "html-to-image": "^1",
+    "modern-screenshot": "^4",
+    "playwright": "^1"
+  }
+}
