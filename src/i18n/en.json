@@ -16,5 +16,7 @@
   "preview.label": "Preview",
   "preview.empty": "Your pages will appear here.",
   "mark.text": "written in Coret",
-  "note.clear": "Clear note"
+  "note.clear": "Clear note",
+  "export.error": "Couldn't make the images. Your text is safe, try again.",
+  "export.retry": "Try again"
 }

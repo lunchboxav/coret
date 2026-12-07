@@ -4,7 +4,9 @@ import { t } from '../i18n';
 import { layout, type Page } from '../layout/layout';
 import { PAGE_METRICS } from '../layout/metrics';
 import { drawPage } from '../render/drawPage';
+import { exportPages } from '../render/exportPng';
 import { fontsReady, measureText } from '../render/fonts';
+import { ExportError } from './ExportError';
 
 const PREVIEW_DELAY_MS = 150;
 
@@ -17,12 +19,28 @@ interface Props {
   lang: Lang;
 }
 
+interface LayoutResult {
+  pages: Page[];
+  size: PageSize;
+}
+
+/** The images made for one layout, language and attempt. */
+interface Exported {
+  from: LayoutResult;
+  lang: Lang;
+  attempt: number;
+  /** Object URLs of the PNGs, in page order, or null when making them failed. */
+  urls: string[] | null;
+}
+
 /** Follows the note field and shows every page, drawn at full size and shrunk with CSS. */
 export function Preview({ size, lang }: Props) {
   const [text, setText] = useState(noteValue);
   // Pages and the size they were laid out for change together, so a page is never drawn at a size it wasn't split for.
-  const [result, setResult] = useState<{ pages: Page[]; size: PageSize }>({ pages: [], size });
+  const [result, setResult] = useState<LayoutResult>({ pages: [], size });
   const { pages } = result;
+  const [attempt, setAttempt] = useState(0);
+  const [exported, setExported] = useState<Exported | null>(null);
 
   useEffect(() => {
     const note = document.getElementById('note');
@@ -52,14 +70,49 @@ export function Preview({ size, lang }: Props) {
     };
   }, [text, size]);
 
+  // Make the images right after each layout, one page at a time, so they're ready
+  // before anyone taps share (which must happen inside the tap).
+  useEffect(() => {
+    if (result.pages.length === 0) return;
+    let cancelled = false;
+    let urls: string[] = [];
+    exportPages(result.pages, result.size, lang, () => cancelled).then(
+      (blobs) => {
+        if (cancelled || !blobs) return;
+        urls = blobs.map((blob) => URL.createObjectURL(blob));
+        setExported({ from: result, lang, attempt, urls });
+      },
+      () => {
+        if (!cancelled) setExported({ from: result, lang, attempt, urls: null });
+      },
+    );
+    return () => {
+      cancelled = true;
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [result, lang, attempt]);
+
+  const current =
+    exported && exported.from === result && exported.lang === lang && exported.attempt === attempt
+      ? exported
+      : null;
+  const exportState =
+    pages.length === 0 ? 'empty' : !current ? 'working' : current.urls ? 'ready' : 'error';
+
   return (
-    <section className="preview" aria-label={t('preview.label')} data-page-count={pages.length}>
+    <section
+      className="preview"
+      aria-label={t('preview.label')}
+      data-page-count={pages.length}
+      data-export={exportState}
+    >
+      {exportState === 'error' && <ExportError onRetry={() => setAttempt((n) => n + 1)} />}
       {pages.length === 0 ? (
         <p className="preview-empty">{t('preview.empty')}</p>
       ) : (
         <ol className={`preview-pages preview-${result.size.replace(':', '-')}`}>
           {pages.map((page) => (
-            <li key={page.index}>
+            <li key={page.index} data-export-url={current?.urls?.[page.index]}>
               <PageCanvas page={page} size={result.size} lang={lang} />
             </li>
           ))}
