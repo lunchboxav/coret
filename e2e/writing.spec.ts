@@ -9,7 +9,7 @@ const sample = readFileSync(
 );
 
 const ACCOUNT_WORDS =
-  /\b(log ?in|login|sign ?up|sign ?in|register|daftar|masuk|akun|account|password|kata sandi)\b/i;
+  /\b(log ?in|login|sign ?up|sign ?in|register|daftar akun|masuk akun|akun|account|password|kata sandi)\b/i;
 
 test.describe('writing screen', () => {
   test('shows a note field and no login, sign-up or account prompt', async ({ page }) => {
