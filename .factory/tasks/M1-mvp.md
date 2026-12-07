@@ -4,7 +4,7 @@ Goal: someone pastes a note on their phone and shares correctly split, marked im
 
 Written by PM from the approved PRD and tech spec. Every PRD requirement (R1–R26) maps to at least one task below. Fixed test inputs: `.factory/fixtures/sample-600-id.txt` ("the sample") and `.factory/fixtures/emoji-list.txt` ("the emoji list"). "Phone viewport" means 360 px wide unless stated.
 
-Blocked: tasks that draw pages (T5 onward) depend on Didit confirming the canvas rendering choice on his phones (tech spec open question 1, `decisions/2026-12-07-rendering.md`). T1–T4 can start now.
+Didit approved the canvas rendering choice on 2026-12-07 (`decisions/2026-12-07-rendering.md`), so no task is blocked on it. Real-phone emoji and font checks stay in M1-T11.
 
 ## Coverage
 | Requirement | Tasks |
@@ -79,7 +79,7 @@ Blocked: tasks that draw pages (T5 onward) depend on Didit confirming the canvas
 
 ## M1-T5: Page preview, sizes and mark
 - Serves: R4, R5, R9, R10, R12, R26
-- Depends on: M1-T4, Didit's rendering confirmation
+- Depends on: M1-T4
 - Acceptance criteria:
   - [ ] Every page of the sample appears in the preview, in order, and the preview updates after the user stops typing.
   - [ ] The user can pick 4:5, 1:1 or 9:16; 4:5 is selected on a first visit; changing size changes page shape and re-splits the text.
