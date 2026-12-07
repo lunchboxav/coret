@@ -15,5 +15,6 @@
   "size.9:16.name": "9:16, story",
   "preview.label": "Preview",
   "preview.empty": "Your pages will appear here.",
-  "mark.text": "written in Coret"
+  "mark.text": "written in Coret",
+  "note.clear": "Clear note"
 }

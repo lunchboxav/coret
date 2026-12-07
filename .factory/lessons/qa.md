@@ -25,3 +25,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-07-qa-3.md
 - rule: For layout code tested with a fake measurer, also run it with real canvas measureText in Chromium and WebKit, plus a seeded random-input run checking that no content is lost and no token is split.
 - why: Dev's M1-T4 tests use a 10 px-per-grapheme measurer, which can't show how real glyph widths move line and page breaks.
+
+## L-2026-12-07-04
+- role: qa
+- scope: candidate
+- trigger: self
+- evidence: runs/2026-12-07-qa-4.md
+- rule: To test "save on close", don't rely on Playwright WebKit's `page.close()`, which fires no `pagehide` or `visibilitychange`. Test it with a Chromium tab close, leaving the page in both engines, and a persistent browser profile closed and reopened. Mark real Safari tab close as a real-phone check.
+- why: In M1-T3 a WebKit tab closed within 300 ms lost the last keystrokes only because the test tool never fired the events, which could pass as a bug or hide one.
