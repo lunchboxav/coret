@@ -9,3 +9,19 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-07-qa-1.md
 - rule: When a criterion says "paste", test a real clipboard paste (Ctrl+V with clipboard permission in Chromium), not only a synthetic ClipboardEvent, and confirm the value matches the input exactly.
 - why: Dev's e2e test for M1-T1 dispatched a synthetic paste event and set the value by hand, which can pass even if the browser's own paste path behaves differently.
+
+## L-2026-12-07-02
+- role: qa
+- scope: candidate
+- trigger: self
+- evidence: runs/2026-12-07-qa-2.md
+- rule: When a criterion says "an automated test fails if X", break X on purpose (remove a key, add an extra one, blank a value), confirm the test goes red with a clear message, then restore the files.
+- why: A passing test only shows the happy path; M1-T2's parity criterion is about the test catching a gap, which only a deliberate break proves.
+
+## L-2026-12-07-03
+- role: qa
+- scope: candidate
+- trigger: self
+- evidence: runs/2026-12-07-qa-3.md
+- rule: For layout code tested with a fake measurer, also run it with real canvas measureText in Chromium and WebKit, plus a seeded random-input run checking that no content is lost and no token is split.
+- why: Dev's M1-T4 tests use a 10 px-per-grapheme measurer, which can't show how real glyph widths move line and page breaks.
