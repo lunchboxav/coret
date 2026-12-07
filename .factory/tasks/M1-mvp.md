@@ -13,7 +13,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 |---|---|
 | R1 | T1 |
 | R2 | T7 |
-| R3 | T3 |
+| R3 | T3, T11 |
 | R4 | T2, T5 |
 | R5 | T4, T5 |
 | R6, R7 | T4 |
@@ -196,13 +196,16 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
   - Risks: Lighthouse scores vary by a few points between runs. Run it three times and use the median, and put all three scores in the pull request. Lighthouse needs Chrome's system libraries on the box, which `npx playwright install --with-deps chromium` provides.
 
 ## M1-T11: Real-phone check
-- Serves: R11, R13, R25
-- Depends on: M1-T9, M1-T10, a hosted build Didit's phones can open, Q6 (test phones)
+- Serves: R3, R11, R13, R25
+- Depends on: M1-T9, M1-T10, a hosted build Didit's phones can open
 - Owner: QA, with Didit holding the phones
+- Devices: Didit's iPhone 13 with Safari (decisions/2026-12-07-test-devices.md). The Android criteria below are reported as not run until an Android phone is available, never as passed.
 - Acceptance criteria:
   - [ ] On Didit's iPhone (Safari) and Android phone (Chrome), every emoji in the emoji list looks the same in the export as in the preview. Phone models and OS versions are written in the QA run summary.
   - [ ] Sharing 20 images opens X's compose screen with all 20 images in order, on both phones.
   - [ ] Paste-to-share for the sample, from tapping the empty field with the sample on the clipboard to X's compose screen showing all images, has a median under 10 seconds over 5 runs on each phone.
+  - [ ] Draft survives a quick tab close (iPhone 13, Safari, normal tab): type a new line ending in a unique word, then within 1 second close the tab from the tab switcher. Open the site in a new tab: the field shows the full text, including the unique word. Repeat 3 times; it passes only if all 3 keep the text.
+  - [ ] Draft in a private tab (iPhone 13, Safari, private browsing): typing, the preview and the clear action work with no error shown. Reloading the same private tab shows the typed text if Safari kept it, or an empty field, with no error either way. After closing every private tab and opening the site in a new private tab, the field is empty. The draft typed in private never appears in a normal tab.
 - Plan:
   - Approach: Manual check by QA with Didit holding the phones. Didit hosts a build of `main` after M1-T9 and M1-T10 merge (Dev never deploys), for example on Cloudflare Pages, and shares the URL. QA writes a step-by-step script into the run summary: open the URL; check every emoji in the emoji list in the preview and in the exported image; share the 20-page text into X and check order; then time paste-to-share five times per phone, from tapping the empty field to X's compose screen showing all images, using the phone's screen recording to read the times off. Record phone models and OS versions.
   - Files: none in `src/`. QA's run summary in `.factory/runs/` and any lessons.
