@@ -16,5 +16,10 @@
   "preview.label": "Pratinjau",
   "preview.empty": "Halamanmu akan muncul di sini.",
   "mark.text": "ditulis di Coret",
-  "note.clear": "Kosongkan catatan"
+  "note.clear": "Kosongkan catatan",
+  "alt.copy": "Salin teks alt",
+  "alt.page": "halaman",
+  "alt.copied": "Teks alt tersalin.",
+  "alt.cut": "Teks halaman ini lebih dari 1.000 karakter, jadi teks alt dipotong di kata terakhir yang muat.",
+  "alt.error": "Gagal menyalin. Salin teksnya secara manual dari catatan."
 }

@@ -222,3 +222,34 @@ body {
   border-radius: 8px;
   box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
 }
+
+.copy-alt {
+  margin-top: 8px;
+}
+
+.copy-alt-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #d9d6cf;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copy-alt-status {
+  margin: 6px 0 0;
+  color: #5c5c5c;
+  font-size: 0.85rem;
+}
+
+.copy-alt-status:empty {
+  display: none;
+}
+
+.copy-alt-error {
+  color: #a3261b;
+}
