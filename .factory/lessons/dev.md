@@ -17,3 +17,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-07-dev-2.md
 - rule: When `t()` reads a module-level locale, set the locale in the event handler before the React state update. Don't set it in an effect.
 - why: In M1-T2, setting the locale in `useLayoutEffect` meant the re-render still read the old language, so React-rendered strings stayed Indonesian after switching. Only the e2e tests caught it.
+
+## L-2026-12-07-03
+- role: dev
+- scope: local
+- trigger: failure
+- evidence: runs/2026-12-07-dev-5.md
+- rule: Before running `npm run check` in the shared checkout, make sure no leftover `vite preview --port 4173` from an earlier aborted run is still alive (check with `ps`). Stop only processes your own checkout started. Use a different port for one-off preview scripts.
+- why: In M1-T5, an aborted check left a preview server holding port 4173. The next `npm run check` failed with "port already used", and if it had reused that server it would have tested a stale build.
