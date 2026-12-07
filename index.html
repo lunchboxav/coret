@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{t:app.title}}</title>
+    <meta name="description" content="{{t:app.tagline}}" />
+    <script type="module" src="/src/main.tsx"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <h1 class="title">{{t:app.title}}</h1>
+        <p class="tagline">{{t:app.tagline}}</p>
+      </header>
+      <label class="visually-hidden" for="note">{{t:note.label}}</label>
+      <textarea
+        id="note"
+        class="note"
+        placeholder="{{t:note.placeholder}}"
+        autocapitalize="sentences"
+        spellcheck="true"
+      ></textarea>
+      <div id="app"></div>
+    </main>
+  </body>
+</html>
