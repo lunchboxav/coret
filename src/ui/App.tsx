@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { clearDraft, loadDraft, saveDraft } from '../anon/draft';
-import { loadSettings, saveSettings, type Lang } from '../anon/settings';
+import { loadSettings, saveSettings, type Lang, type PageSize } from '../anon/settings';
 import { setLocale, t } from '../i18n';
 import { ClearButton } from './ClearButton';
 import { LangToggle } from './LangToggle';
+import { Preview } from './Preview';
+import { SizePicker } from './SizePicker';
 import { applyStaticStrings } from './staticStrings';
 
 function applyLang(lang: Lang) {
@@ -13,7 +15,8 @@ function applyLang(lang: Lang) {
   applyStaticStrings();
 }
 
-const initialLang = loadSettings().lang;
+const initialSettings = loadSettings();
+const initialLang = initialSettings.lang;
 
 const SAVE_DELAY_MS = 300;
 
@@ -27,6 +30,7 @@ applyLang(initialLang);
 // only re-renders labels and the typed text stays put.
 export function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
+  const [size, setSize] = useState<PageSize>(initialSettings.size);
 
   useLayoutEffect(() => {
     applyLang(lang);
@@ -37,6 +41,11 @@ export function App() {
     // t() must see the new language before React re-renders the labels.
     setLocale(next);
     setLang(next);
+  };
+
+  const changeSize = (next: PageSize) => {
+    saveSettings({ size: next });
+    setSize(next);
   };
 
   const saveTimer = useRef<number | undefined>(undefined);
@@ -98,6 +107,8 @@ export function App() {
       <div className="note-actions">
         <ClearButton onClear={clearNote} />
       </div>
+      <SizePicker size={size} onChange={changeSize} />
+      <Preview size={size} lang={lang} />
       <p className="privacy">{t('app.privacy')}</p>
     </>
   );

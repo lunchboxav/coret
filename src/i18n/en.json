@@ -9,5 +9,12 @@
   "lang.en": "EN",
   "lang.id.name": "Bahasa Indonesia",
   "lang.en.name": "English",
+  "size.label": "Image size",
+  "size.4:5.name": "4:5, portrait",
+  "size.1:1.name": "1:1, square",
+  "size.9:16.name": "9:16, story",
+  "preview.label": "Preview",
+  "preview.empty": "Your pages will appear here.",
+  "mark.text": "written in Coret",
   "note.clear": "Clear note"
 }
