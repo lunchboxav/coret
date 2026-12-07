@@ -33,4 +33,4 @@ Goal: an approved PRD and tech spec before any code is written.
 - Owner: PM, then Tech Lead
 - Depends on: M0-T3
 - Acceptance criteria:
-  - [ ] A tasks/M1-<name>.md file exists, with acceptance criteria and a plan for every task.
+  - [ ] A tasks/M1-<name>.md file exists, with acceptance criteria and a plan for every task. (PM part done: tasks/M1-mvp.md has acceptance criteria for all 11 tasks; plans are Tech Lead's.)
