@@ -17,3 +17,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-07-tech-lead-5.md
 - rule: The box is shared, so never pull, check out or commit in the shared project checkout. Review PRs in `git worktree add` from `origin/<branch>`, commit `.factory/` from a worktree on `origin/main`, and remove both when done.
 - why: Dev had its branch checked out with uncommitted work in `~/work/coret`. A pull or a checkout there would have failed or clobbered that work.
+
+## L-2026-12-07-03
+- role: tech-lead
+- scope: local
+- trigger: correction
+- evidence: runs/2026-12-07-tech-lead-6.md, runs/2026-12-07-qa-5.md
+- rule: To check built HTML, parse it or join it into one line first (`tr '\n' ' '`), never grep it a line at a time. Vite keeps tags written over several lines as they are.
+- why: I reported the font preload as missing from `dist/index.html` on PR #8. It was there, written over several lines. QA caught it.
