@@ -33,3 +33,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-07-qa-4.md
 - rule: To test "save on close", don't rely on Playwright WebKit's `page.close()`, which fires no `pagehide` or `visibilitychange`. Test it with a Chromium tab close, leaving the page in both engines, and a persistent browser profile closed and reopened. Mark real Safari tab close as a real-phone check.
 - why: In M1-T3 a WebKit tab closed within 300 ms lost the last keystrokes only because the test tool never fired the events, which could pass as a bug or hide one.
+
+## L-2026-12-07-05
+- role: qa
+- scope: local
+- trigger: self
+- evidence: runs/2026-12-07-qa-7.md
+- rule: When a criterion is about how emoji or fonts look "in WebKit", check that colour emoji were drawn (count colour pixels, look at one export), and record that headless WebKit on Linux uses Noto Color Emoji, not Apple Color Emoji. A pass there is not iPhone evidence, so keep the real-phone check open.
+- why: In M1-T6 the export-vs-preview test passed with 0 differing pixels in both engines, but both sides used the same Linux emoji font, so it can't show how emoji look on iOS Safari.
