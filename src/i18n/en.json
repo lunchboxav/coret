@@ -21,5 +21,7 @@
   "alt.page": "page",
   "alt.copied": "Alt text copied.",
   "alt.cut": "This page has more than 1,000 characters, so the alt text was cut at the last whole word that fits.",
-  "alt.error": "Couldn't copy. Copy the text by hand from your note."
+  "alt.error": "Couldn't copy. Copy the text by hand from your note.",
+  "export.error": "Couldn't make the images. Your text is safe, try again.",
+  "export.retry": "Try again"
 }

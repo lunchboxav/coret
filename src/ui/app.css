@@ -253,3 +253,21 @@ body {
 .copy-alt-error {
   color: #a3261b;
 }
+
+.export-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #e8c4bf;
+  border-radius: 8px;
+  background: #fdf3f1;
+  color: #a3261b;
+  font-size: 0.9rem;
+}
+.export-error p {
+  margin: 0;
+}

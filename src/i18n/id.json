@@ -21,5 +21,7 @@
   "alt.page": "halaman",
   "alt.copied": "Teks alt tersalin.",
   "alt.cut": "Teks halaman ini lebih dari 1.000 karakter, jadi teks alt dipotong di kata terakhir yang muat.",
-  "alt.error": "Gagal menyalin. Salin teksnya secara manual dari catatan."
+  "alt.error": "Gagal menyalin. Salin teksnya secara manual dari catatan.",
+  "export.error": "Gagal membuat gambar. Tulisanmu aman, coba lagi.",
+  "export.retry": "Coba lagi"
 }
