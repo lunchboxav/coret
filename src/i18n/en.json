@@ -15,5 +15,10 @@
   "size.9:16.name": "9:16, story",
   "preview.label": "Preview",
   "preview.empty": "Your pages will appear here.",
-  "mark.text": "written in Coret"
+  "mark.text": "written in Coret",
+  "alt.copy": "Copy alt text",
+  "alt.page": "page",
+  "alt.copied": "Alt text copied.",
+  "alt.cut": "This page has more than 1,000 characters, so the alt text was cut at the last whole word that fits.",
+  "alt.error": "Couldn't copy. Copy the text by hand from your note."
 }

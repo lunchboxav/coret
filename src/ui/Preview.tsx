@@ -5,6 +5,7 @@ import { layout, type Page } from '../layout/layout';
 import { PAGE_METRICS } from '../layout/metrics';
 import { drawPage } from '../render/drawPage';
 import { fontsReady, measureText } from '../render/fonts';
+import { CopyAltButton } from './CopyAltButton';
 
 const PREVIEW_DELAY_MS = 150;
 
@@ -61,6 +62,11 @@ export function Preview({ size, lang }: Props) {
           {pages.map((page) => (
             <li key={page.index}>
               <PageCanvas page={page} size={result.size} lang={lang} />
+              <CopyAltButton
+                key={`${lang}:${page.text}`}
+                text={page.text}
+                pageNumber={page.index + 1}
+              />
             </li>
           ))}
         </ol>
