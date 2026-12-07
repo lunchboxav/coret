@@ -1,8 +1,8 @@
 # Decision: Render pages with direct Canvas 2D and Coret's own layout engine
 
 - Date: 2026-12-07
-- Status: proposed
-- Decided by: Tech Lead (Didit approves with the tech spec, after the real-phone check below)
+- Status: approved
+- Decided by: Tech Lead, approved by Didit on 2026-12-07
 
 ## Context
 R8 says the preview and the exported images must match exactly: same pages, same line breaks, same mark position. R11 needs colour emoji in exports on iOS Safari and Chrome Android. The brief left open whether to capture the DOM (html-to-image, modern-screenshot) or draw directly on a canvas. Spike: `spikes/2026-12-07-rendering/`.
@@ -36,3 +36,6 @@ Emulation runs WebKit and Chromium on Linux with Noto Color Emoji. It is not iOS
 - We own line breaking, so `src/layout/` needs thorough unit tests, especially for R6 and R7 edge cases.
 - No rich text later without extending the layout engine. That fits the non-goals.
 - Exports can't use CSS styling. The one fixed style (R26) is drawn in code.
+
+## Approval note (2026-12-07)
+Didit confirmed the canvas approach in the Coret group without waiting for the real-phone spike run. The real-device emoji and font checks are still covered by QA's extra_checklist in Milestone 1.
