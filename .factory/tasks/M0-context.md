@@ -1,0 +1,36 @@
+# M0: Context
+
+Goal: an approved PRD and tech spec before any code is written.
+
+## M0-T1: Critique the brief
+- Owner: PM
+- Depends on: none
+- Acceptance criteria:
+  - [ ] A list of gaps, contradictions and uncheckable success criteria is sent to Boss.
+  - [ ] Each of the brief's five open questions has an owner (PM, Tech Lead or Didit).
+  - [ ] Didit has answered every item, and the brief is updated.
+
+## M0-T2: Write the PRD
+- Owner: PM
+- Depends on: M0-T1
+- Acceptance criteria:
+  - [ ] context/prd.md exists, with every requirement numbered.
+  - [ ] Every success criterion in the brief maps to at least one requirement.
+  - [ ] The product open questions (name, removable tool mark) are answered or listed as PRD open questions.
+  - [ ] Its first line is "Status: approved" (set by Didit).
+
+## M0-T3: Write the tech spec
+- Owner: Tech Lead
+- Depends on: M0-T2
+- Acceptance criteria:
+  - [ ] context/tech-spec.md exists, including the test command.
+  - [ ] The rendering choice (DOM-to-image library vs direct canvas) is made from a small spike tested on iOS Safari and Chrome Android, and recorded in decisions/.
+  - [ ] X's 4:5 display in multi-image posts and its alt-text length limit are checked against current sources and noted in the spec.
+  - [ ] context/conventions.md has real commands.
+  - [ ] Its first line is "Status: approved" (set by Didit).
+
+## M0-T4: Plan Milestone 1
+- Owner: PM, then Tech Lead
+- Depends on: M0-T3
+- Acceptance criteria:
+  - [ ] A tasks/M1-<name>.md file exists, with acceptance criteria and a plan for every task.

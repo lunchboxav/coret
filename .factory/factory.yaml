@@ -1,0 +1,32 @@
+# Factory settings for this project. Every bot reads this file first.
+
+project: coret                    # the repo and folder name
+group: Coret                      # exact Grok group chat name; must match manager/projects.yaml
+roles_version: v0.1.0             # factory-roles tag this project follows; bump it on purpose
+roles: [pm, tech-lead, dev, qa]   # roles that work on this project
+
+# Project-specific additions per role. They win over the shared role when they conflict.
+overrides:
+  qa:
+    extra_checklist:
+      - No request in the network tab contains user text, while typing, previewing or exporting
+      - Preview and exported images match exactly, page by page
+      - A 600-word Indonesian sample splits with no word cut across pages
+      - Emoji render correctly in exports on iOS Safari and Chrome Android
+      - Every exported image has alt text
+      - Every UI string exists in Bahasa Indonesia and English
+      - Exports are at least 1080px wide in 4:5, 1:1 and 9:16
+  dev:
+    tools_deny: [deploy]          # Dev never deploys; Didit ships
+  tech-lead:
+    notes:
+      - Static site only. No backend, no database, no third-party request that carries user text
+      - Anonymous-first plumbing (local drafts, settings) lives in src/anon/ with no imports from the rest of the app
+      - Self-hosted, open-licence fonts only
+      - The notes style is generic; never copy Apple Notes or another brand's UI
+      - Protect the 1-second first input and Lighthouse mobile performance of 90 or more
+  pm:
+    notes:
+      - The brief's success criteria are the baseline for acceptance criteria
+      - The brief's open questions get an owner in Milestone 0 before the PRD is approved
+      - UI copy defaults to Bahasa Indonesia
