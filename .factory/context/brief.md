@@ -46,8 +46,16 @@ The opportunity: paste text, get clean, correctly split, post-ready images with 
 - Monetisation.
 
 ## Open questions
-- Final product name and domain.
-- Should the tool mark be removable? (Keeping it helps reputation; making it optional builds goodwill.)
+- Final product name and domain. Answered 2026-12-07: the name is Coret; domain later (decisions/2026-12-07-product-name.md).
+- Should the tool mark be removable? Answered 2026-12-07: no, every image carries a small "written in Coret" mark for now (decisions/2026-12-07-tool-mark.md).
 - How does X crop or display 4:5 images in multi-image posts? Verify before locking the default size.
 - What is X's current alt-text length limit, and how should long pages be handled?
 - DOM-to-image library vs direct canvas rendering: which gives crisp text and correct emoji on mobile?
+
+## Answers since approval (M0-T1, 2026-12-07)
+Recorded by PM from Didit's answers. Full critique: context/brief-critique.md.
+- "Nothing stored" means nothing on any server. Drafts and settings may stay on the device (decisions/2026-12-07-storage-scope.md).
+- Up to 20 images (X's per-post limit as Didit understands it), Coret shares as usual. Above 20, the user downloads the images and decides what to do (decisions/2026-12-07-page-overflow.md). Tech Lead confirms the limit in M0-T3.
+- Every image carries a small, non-removable "written in Coret" mark (decisions/2026-12-07-tool-mark.md).
+- The product name is Coret; domain later (decisions/2026-12-07-product-name.md).
+- Critique items Didit hasn't answered yet are carried into context/prd.md as open questions, each with a PM proposal.
