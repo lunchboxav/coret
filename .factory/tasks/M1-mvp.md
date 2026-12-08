@@ -198,7 +198,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 
 ## M1-T11: Real-phone check
 - Serves: R3, R11, R13, R18, R19, R25
-- Depends on: M1-T9, M1-T10, and the production address from M1-T12 step 3 (T11 runs on the production build)
+- Depends on: M1-T9, M1-T10, and Didit's Netlify address (T11 runs on the production build)
 - Owner: QA, with Didit holding the phones
 - Devices: Didit's iPhone 13 with Safari (decisions/2026-12-07-test-devices.md). The Android criteria below are reported as not run until an Android phone is available, never as passed.
 - Acceptance criteria:
@@ -218,21 +218,15 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 
 ## M1-T12: Launch
 - Serves: launch day (PRD "Launch day"; decisions/2026-12-07-launch-after-m1.md)
-- Depends on: M1-T9 and M1-T10 merged to main for the deploy; M1-T11 passing for the post
-- Owner: Didit deploys and posts (Dev never deploys); QA checks the live site
-- Didit's steps, in order:
-  1. Wait for Boss to say M1-T9 and M1-T10 are merged and that Tech Lead's plan below names the host and its build settings.
-  2. Sign in to that host with the GitHub account @lunchboxav and connect the repo `lunchboxav/coret`, with `main` as the production branch and the build settings from the plan.
-  3. Deploy `main` and post the site's default address in the Coret group. No domain is needed.
-  4. Hold the iPhone 13 for QA's M1-T11 check on that address.
-  5. Once Boss says M1-T11 has passed, post the link on X from @kotakmakan, then post the link to your X post in the Coret group. The date of that post is launch day, and the PRD's 7-day count starts from it.
+- Depends on: M1-T11 passing on Didit's Netlify address
+- Owner: Didit posts; QA confirms T11 and records the post
+- Hosting is done: Didit deployed to Netlify on 2026-12-08, and no hosting work is in this task.
+- Didit's steps:
+  1. Post the Netlify address in the Coret group, and hold the iPhone 13 for QA's M1-T11 check on it.
+  2. Once Boss says M1-T11 has passed, post the link on X from @kotakmakan, then post the link to your X post in the Coret group. The date of that post is launch day, and the PRD's 7-day count starts from it.
 - Acceptance criteria:
-  - [ ] The default address opens over https in Safari on the iPhone 13 and in a desktop browser, and shows the writing screen in Bahasa Indonesia. The run summary records the address and the commit that is live.
-  - [ ] The live site sends the Content-Security-Policy from the tech spec, including `connect-src 'none'`, as a response header (checked with the browser's network tab or `curl -I`).
-  - [ ] M1-T9's network check, repeated on the live address with the sample, finds no request that contains any of the sample's text and no request to another origin.
-  - [ ] An unknown path on the address, such as `/tidak-ada`, shows either the writing screen or a not-found page, never a blank page or an error naming the host's build.
-  - [ ] Every M1-T11 criterion passes on this address, with the Android criteria reported as not run. The commit live when Didit posts is the same one M1-T11 passed on. If anything is redeployed after T11 passes, QA reruns T11 before the post.
-  - [ ] Didit's X post contains the live address, and its link and date are recorded in the QA run summary for this task.
+  - [ ] Every M1-T11 criterion passes on the Netlify address, with the Android criteria reported as not run. The commit live when Didit posts is the one M1-T11 passed on. If anything is redeployed after T11 passes, QA reruns T11 before the post.
+  - [ ] Didit's X post contains the Netlify address, and the post's link and date are recorded in the QA run summary for this task.
 - Plan:
   - Host: Netlify, which Didit deployed to on 2026-12-08 (`.factory/decisions/2026-12-08-hosting.md`). It reads `_headers` natively.
   - Code, one small Dev PR (it can go with M1-T9):
