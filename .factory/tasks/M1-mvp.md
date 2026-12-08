@@ -234,12 +234,8 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
   - [ ] Every M1-T11 criterion passes on this address, with the Android criteria reported as not run. The commit live when Didit posts is the same one M1-T11 passed on. If anything is redeployed after T11 passes, QA reruns T11 before the post.
   - [ ] Didit's X post contains the live address, and its link and date are recorded in the QA run summary for this task.
 - Plan:
-  - Host: Netlify, which Didit deployed to on 2026-12-08 (`.factory/decisions/2026-12-08-hosting.md`). It reads `_headers` natively.
-  - Code, one small Dev PR (it can go with M1-T9):
-    - `netlify.toml` with `[build] command = "npm run build"`, `publish = "dist"` and `[build.environment] NODE_VERSION = "22"`.
-    - `public/_redirects` with the single line `/*  /index.html  200`, so unknown paths show the writing screen and not Netlify's 404 page.
-    - Check that `npm run build` puts both `_headers` and `_redirects` in `dist/`.
-  - How `_headers` applies: M1-T9 adds `public/_headers` with a `/*` rule carrying the tech spec's CSP plus `frame-ancestors 'none'`, along with `Referrer-Policy: no-referrer` and `X-Content-Type-Options: nosniff`. Vite copies `public/` into `dist/`, and Netlify applies the file to every response. The meta tag in `index.html` stays as a backup.
-  - Didit's step 2 is already done, because the site is on Netlify. After `netlify.toml` merges, the dashboard's build settings are taken from the file.
-  - QA checks on the live address: `curl -sI https://<address>/` and `curl -sI https://<address>/tidak-ada` both return 200 with `content-security-policy` containing `connect-src 'none'`. Then rerun `e2e/privacy.spec.ts` with `baseURL` set to the live address.
-  - Risks: until M1-T9 and this PR merge, the live site has no CSP header and Netlify's 404 shows for unknown paths, which is fine before launch. Every push to `main` redeploys, so a merge after T11 passes means running T11 again. Didit can lock a deploy in Netlify for the launch window if he wants.
+  - Host: Netlify, already set up and serving the site, per Didit on 2026-12-08 (`.factory/decisions/2026-12-08-hosting.md`). No hosting or config work: no `netlify.toml` and no `_redirects`.
+  - Privacy header: Netlify applies `dist/_headers` with no config, so the CSP and extra headers from M1-T9's `public/_headers` reach the live site once T9 merges and Netlify redeploys. The meta tag in `index.html` stays as a backup.
+  - QA check on the live address: `curl -sI https://<address>/` returns `content-security-policy` containing `connect-src 'none'`. Then rerun `e2e/privacy.spec.ts` with `baseURL` set to the live address.
+  - Known and accepted: a mistyped path shows Netlify's own 404 page. Didit chose no redirect rule for now.
+  - Risks: every push to `main` redeploys, so a merge after T11 passes means running T11 again. Didit can lock a deploy in Netlify for the launch window if he wants.
