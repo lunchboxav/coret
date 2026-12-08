@@ -16,6 +16,8 @@ export function ShareBar({ pageCount, blobs }: Props) {
   const [shareable] = useState(() => canShareFiles());
   // The images a share failed for. A fresh set of images clears the error.
   const [failedFor, setFailedFor] = useState<Blob[] | null>(null);
+  // True while a share sheet is open or files are downloading, so a second tap does nothing.
+  const [busy, setBusy] = useState(false);
 
   const empty = pageCount === 0;
   const mode: Mode = !shareable
@@ -26,17 +28,22 @@ export function ShareBar({ pageCount, blobs }: Props) {
   const ready = !empty && blobs !== null;
 
   const onShare = () => {
-    if (!blobs) return;
+    if (!blobs || busy) return;
     setFailedFor(null);
+    setBusy(true);
     // share() calls navigator.share synchronously, inside this tap.
-    share(blobs).then(
-      () => undefined,
-      () => setFailedFor(blobs),
-    );
+    share(blobs)
+      .then(
+        () => undefined,
+        () => setFailedFor(blobs),
+      )
+      .finally(() => setBusy(false));
   };
 
   const onDownload = () => {
-    if (blobs) void download(blobs);
+    if (!blobs || busy) return;
+    setBusy(true);
+    void download(blobs).finally(() => setBusy(false));
   };
 
   const note = empty
@@ -49,16 +56,23 @@ export function ShareBar({ pageCount, blobs }: Props) {
 
   return (
     <div className="share-bar" data-share-mode={mode}>
-      {failedFor !== null && failedFor === blobs && <ExportError onRetry={onShare} />}
+      {failedFor !== null && failedFor === blobs && (
+        <ExportError onRetry={onShare} message="share.error" />
+      )}
       {mode === 'share' ? (
-        <button type="button" className="button share-action" disabled={!ready} onClick={onShare}>
+        <button
+          type="button"
+          className="button share-action"
+          disabled={!ready || busy}
+          onClick={onShare}
+        >
           {t('share.share')}
         </button>
       ) : (
         <button
           type="button"
           className="button download-action"
-          disabled={!ready}
+          disabled={!ready || busy}
           onClick={onDownload}
         >
           {t('share.download')}

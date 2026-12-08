@@ -28,5 +28,6 @@
   "share.download": "Download images",
   "share.empty": "Write or paste something first, then you can share the images.",
   "share.tooMany": "There are too many images for one post, so download them all and split them across posts.",
-  "share.unsupported": "This browser can't share images directly, so download them and attach them to your post."
+  "share.unsupported": "This browser can't share images directly, so download them and attach them to your post.",
+  "share.error": "Couldn't open sharing. Your text is safe, try again."
 }

@@ -126,6 +126,19 @@ async function downloadAll(page: Page, count: number): Promise<string[]> {
   return seen;
 }
 
+/** Taps download twice quickly, then waits past the last gap: every file arrives once. */
+async function doubleTapDownload(page: Page, count: number): Promise<string[]> {
+  const seen: string[] = [];
+  page.on('download', (d) => seen.push(d.suggestedFilename()));
+  await downloadButton(page).click();
+  await expect(downloadButton(page)).toBeDisabled();
+  await downloadButton(page).click({ force: true });
+  await expect.poll(() => seen.length, { timeout: 30_000 }).toBe(count);
+  await expect(downloadButton(page)).toBeEnabled({ timeout: 10_000 });
+  await page.waitForTimeout(500);
+  return seen;
+}
+
 test.describe('where the browser can share files', () => {
   test.beforeEach(async ({ page }) => {
     await stubShareSheet(page);
@@ -154,6 +167,7 @@ test.describe('where the browser can share files', () => {
   });
 
   test('at exactly 20 pages, shares all 20 images in page order', async ({ page }) => {
+    test.slow();
     await fillWithPages(page, 20);
     await expect(downloadButton(page)).toHaveCount(0);
     await shareButton(page).click();
@@ -166,7 +180,7 @@ test.describe('where the browser can share files', () => {
   test('at 21 pages, offers download instead with a too-many message, and saves all 21', async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.slow();
     await fillWithPages(page, 21);
     await expect(shareButton(page)).toHaveCount(0);
     await expect(page.getByText(id['share.tooMany'])).toBeVisible();
@@ -197,7 +211,8 @@ test.describe('where the browser can share files', () => {
     });
     await shareButton(page).click();
     const alert = page.getByRole('alert');
-    await expect(alert).toContainText(id['export.error']);
+    await expect(alert).toContainText(id['share.error']);
+    await expect(alert).not.toContainText(id['export.error']);
     await alert.getByRole('button', { name: id['export.retry'] }).click();
     await expect(alert).toHaveCount(0);
     await expect.poll(async () => (await sharedFiles(page)).length).toBe(1);
@@ -223,8 +238,13 @@ test.describe("where the browser can't share files", () => {
     expect(await downloadAll(page, 1)).toEqual(names(1));
   });
 
+  test('a second tap while downloading does not save the files again', async ({ page }) => {
+    await fillWithPages(page, 3);
+    expect(await doubleTapDownload(page, 3)).toEqual(names(3));
+  });
+
   test('saves all 20 pages, named in page order', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.slow();
     await fillWithPages(page, 20);
     expect(await downloadAll(page, 20)).toEqual(names(20));
   });
