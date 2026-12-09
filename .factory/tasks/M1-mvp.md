@@ -227,6 +227,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 - Acceptance criteria:
   - [ ] Every M1-T11 criterion passes on the Netlify address, with the Android criteria reported as not run. The commit live when Didit posts is the one M1-T11 passed on. If anything is redeployed after T11 passes, QA reruns T11 before the post.
   - [ ] Didit's X post contains the Netlify address, and the post's link and date are recorded in the QA run summary for this task.
+- Not checked: the privacy header and privacy test on the live site. Didit chose to skip them on 2026-12-09, so they are not run in M1-T11 or M1-T12. M1-T9 checks privacy on the production build locally.
 - Plan:
   - Host: Netlify, already set up and serving the site, per Didit on 2026-12-08 (`.factory/decisions/2026-12-08-hosting.md`). No hosting or config work: no `netlify.toml` and no `_redirects`.
   - Privacy header: Netlify applies `dist/_headers` with no config, so the CSP and extra headers from M1-T9's `public/_headers` reach the live site once T9 merges and Netlify redeploys. The meta tag in `index.html` stays as a backup.
