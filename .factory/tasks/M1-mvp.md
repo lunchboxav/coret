@@ -30,6 +30,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 | R23 | T1 |
 | R24 | T10 |
 | R25 | T11 |
+| Launch day | T12 |
 
 ## M1-T1: Writing screen
 - Serves: R1, R22, R23
@@ -178,7 +179,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
   - [ ] The site makes no request to any origin other than its own.
   - [ ] After that flow, the browser's storage for the site holds only the draft and the settings.
 - Plan:
-  - Approach: Lock privacy in three layers. First, a Content-Security-Policy as a meta tag in `index.html` and in `public/_headers`: `default-src 'self'; connect-src 'none'; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'`. Second, ESLint `no-restricted-globals` and `no-restricted-properties` for `fetch`, `XMLHttpRequest`, `navigator.sendBeacon` and `WebSocket` in `src/`. Third, an e2e test against the production build that records every request (URL, headers and body) during the full flow: type the sample, wait for the preview, export, download, copy alt text. It checks every 10-character run of the sample against each request (URL-decoded too), checks that every request's origin is the site's own, and checks that `localStorage` keys are only `coret:draft` and `coret:settings`.
+  - Approach: Lock privacy in three layers. First, a Content-Security-Policy as a meta tag in `index.html` and in `public/_headers` under a `/*` rule: `default-src 'self'; connect-src 'none'; img-src 'self' blob: data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'`. The `_headers` version adds `; frame-ancestors 'none'`, which only works as a header, and two more headers, `Referrer-Policy: no-referrer` and `X-Content-Type-Options: nosniff`. Netlify applies this file in M1-T12. Second, ESLint `no-restricted-globals` and `no-restricted-properties` for `fetch`, `XMLHttpRequest`, `navigator.sendBeacon` and `WebSocket` in `src/`. Third, an e2e test against the production build that records every request (URL, headers and body) during the full flow: type the sample, wait for the preview, export, download, copy alt text. It checks every 10-character run of the sample against each request (URL-decoded too), checks that every request's origin is the site's own, and checks that `localStorage` keys are only `coret:draft` and `coret:settings`.
   - Files: `index.html`, `public/_headers`, `eslint.config.js`, `e2e/privacy.spec.ts`.
   - Test command: `npm run check`
   - Risks: `blob:` URLs for downloads are local and are excluded from the origin check by scheme, not by an allow-list of hosts. Make sure the CSP doesn't block Vite's built module script or the self-hosted font; the e2e tests from earlier tasks would catch it.
@@ -197,7 +198,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 
 ## M1-T11: Real-phone check
 - Serves: R3, R11, R13, R18, R19, R25
-- Depends on: M1-T9, M1-T10, a hosted build Didit's phones can open
+- Depends on: M1-T9, M1-T10, and Didit's Netlify address (T11 runs on the production build)
 - Owner: QA, with Didit holding the phones
 - Devices: Didit's iPhone 13 with Safari (decisions/2026-12-07-test-devices.md). The Android criteria below are reported as not run until an Android phone is available, never as passed.
 - Acceptance criteria:
@@ -207,10 +208,29 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
   - [ ] Draft survives a quick tab close (iPhone 13, Safari, normal tab): type a new line ending in a unique word, then within 1 second close the tab from the tab switcher. Open the site in a new tab: the field shows the full text, including the unique word. Repeat 3 times; it passes only if all 3 keep the text.
   - [ ] Draft in a private tab (iPhone 13, Safari, private browsing): typing, the preview and the clear action work with no error shown. Reloading the same private tab shows the typed text if Safari kept it, or an empty field, with no error either way. After closing every private tab and opening the site in a new private tab, the field is empty. The draft typed in private never appears in a normal tab.
   - [ ] 20 pages at 9:16 (iPhone 13, Safari, normal tab): choose the 9:16 size and paste text long enough to split into exactly 20 pages (QA records the text used in the run summary). Scroll through the preview: all 20 pages show their text, none is blank or white, and Safari does not reload the page or show "A problem repeatedly occurred". Then share or download the 20 images: all 20 arrive, in order, and none is blank. Repeat once after switching sizes from 4:5 to 9:16 with the text already in place.
-  - [ ] Typing with 20 pages at 9:16 (iPhone 13, Safari): with the 20-page text from the check above in place, put the cursor at the end of page 1 and type the line "Coba ketik cepat 1234567890" three times, pausing about 2 seconds between lines so the preview redraws. Every character appears in the field, in order, with none dropped or doubled, the field never stops responding, and after the last pause the preview shows the new text on the right page. QA screen-records the run at 60 fps and checks every key tap: no character takes more than 100 ms (6 frames) from the tap to appearing in the field (decisions/2026-12-07-typing-delay.md). The run summary records the longest gap seen. One tap over 100 ms fails the check.
+  - [ ] Typing with 20 pages at 9:16 (iPhone 13, Safari): with the 20-page text from the check above in place, put the cursor at the end of page 1 and type the line "Coba ketik cepat 1234567890" three times, pausing about 2 seconds between lines so the preview redraws. Every character appears in the field, in order, with none dropped or doubled, the field never stops responding, and after the last pause the preview shows the new text on the right page. QA screen-records the run at 60 fps and checks every key tap: no character takes more than 100 ms (6 frames) from the tap to appearing in the field (decisions/2026-12-07-typing-delay-limit.md). The run summary records the longest gap seen. One tap over 100 ms fails the check.
   - [ ] Alt text into X (iPhone 13, Safari, then the X app or x.com): paste the sample, tap the copy button next to page 1, and the page confirms the copy. Attach page 1's image to an X post, open its alt text field, and paste: the field holds exactly page 1's text, with line breaks and emoji intact and nothing extra. Repeat for the last page. With a page whose text is over 1,000 characters (QA records the text used), the page shows the too-long notice, and the pasted alt text fits in X's field, ending on a whole word.
+  - [ ] Privacy header on the live site (any computer, no phone needed): `curl -sI https://<Netlify address>/` returns a `content-security-policy` header whose value contains `connect-src 'none'` (decisions/2026-12-09-live-privacy-check.md). A missing header, or a policy without `connect-src 'none'`, fails the check, and launch waits for a fix. QA pastes the header line into the run summary and reruns this check if the site redeploys before Didit's launch post.
 - Plan:
-  - Approach: Manual check by QA with Didit holding the phones. Didit hosts a build of `main` after M1-T9 and M1-T10 merge (Dev never deploys), for example on Cloudflare Pages, and shares the URL. QA writes a step-by-step script into the run summary: open the URL; check every emoji in the emoji list in the preview and in the exported image; share the 20-page text into X and check order; then time paste-to-share five times per phone, from tapping the empty field to X's compose screen showing all images, using the phone's screen recording to read the times off. Record phone models and OS versions.
+  - Approach: Manual check by QA with Didit holding the phones. Didit hosts a build of `main` after M1-T9 and M1-T10 merge (Dev never deploys) on Netlify (decisions/2026-12-08-hosting.md), and shares the URL. QA writes a step-by-step script into the run summary: open the URL; check every emoji in the emoji list in the preview and in the exported image; share the 20-page text into X and check order; then time paste-to-share five times per phone, from tapping the empty field to X's compose screen showing all images, using the phone's screen recording to read the times off. Record phone models and OS versions.
   - Files: none in `src/`. QA's run summary in `.factory/runs/` and any lessons.
   - Test command: `npm run check` on the commit that's hosted, then the manual script.
   - Risks: If X takes fewer than 20 images, bring it to Didit; lowering `MAX_SHARE_IMAGES` is a one-line change. If iOS fails with 20 PNGs, it needs a JPEG decision. Blocked until Didit answers Q6 (which phones) and hosts the build.
+
+## M1-T12: Launch
+- Serves: launch day (PRD "Launch day"; decisions/2026-12-07-launch-after-m1.md)
+- Depends on: M1-T11 passing on Didit's Netlify address
+- Owner: Didit posts; QA confirms T11 and records the post
+- Hosting is done: Didit deployed to Netlify on 2026-12-08, and no hosting work is in this task.
+- Didit's steps:
+  1. Post the Netlify address in the Coret group, and hold the iPhone 13 for QA's M1-T11 check on it.
+  2. Once Boss says M1-T11 has passed, post the link on X from @kotakmakan, then post the link to your X post in the Coret group. The date of that post is launch day, and the PRD's 7-day count starts from it.
+- Acceptance criteria:
+  - [ ] Every M1-T11 criterion passes on the Netlify address, with the Android criteria reported as not run. The commit live when Didit posts is the one M1-T11 passed on. If anything is redeployed after T11 passes, QA reruns T11 before the post.
+  - [ ] Didit's X post contains the Netlify address, and the post's link and date are recorded in the QA run summary for this task.
+- Plan:
+  - Host: Netlify, already set up and serving the site, per Didit on 2026-12-08 (`.factory/decisions/2026-12-08-hosting.md`). No hosting or config work: no `netlify.toml` and no `_redirects`.
+  - Privacy header: Netlify applies `dist/_headers` with no config, so the CSP and extra headers from M1-T9's `public/_headers` reach the live site once T9 merges and Netlify redeploys. The meta tag in `index.html` stays as a backup.
+  - QA check on the live address (Didit reversed the skip on 2026-12-09): `curl -sI https://<address>/` returns `content-security-policy` containing `connect-src 'none'`. Then rerun `e2e/privacy.spec.ts` with `baseURL` set to the live address. This needs M1-T9 merged and deployed first.
+  - Known and accepted: a mistyped path shows Netlify's own 404 page. Didit chose no redirect rule for now.
+  - Risks: every push to `main` redeploys, so a merge after T11 passes means running T11 again. Didit can lock a deploy in Netlify for the launch window if he wants.
