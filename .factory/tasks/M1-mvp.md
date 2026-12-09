@@ -176,10 +176,10 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 - Serves: R10, R12, R26, R27, R28, R29, R30 (decisions/2026-12-09-design-pass-before-launch.md)
 - Depends on: M1-T5 to M1-T8 (merged). Built after M1-T9 merges. M1-T11 depends on this task.
 - Size: four parts. Tech Lead may split it into smaller tasks if it won't fit one Dev run; the criteria stay the same.
-- Open questions for Didit, through Boss. The criteria below use PM's proposals, marked (P1) to (P6), until Didit answers:
+- Product rules, confirmed by Didit on 2026-12-09 (decisions/2026-12-09-design-pass-details.md). The criteria cite them as (P1) to (P6):
   - P1, the mark: the "ditulis di Coret" / "written in Coret" mark stays on every image and can't be removed (R10). The 7-day success count searches for it. The name or handle is added beside it, not instead of it.
   - P2, name or handle: optional. One text field, up to 30 characters, shown on the images exactly as typed (no "@" added). When it's empty, nothing shows in its place.
-  - P3, looks: three looks. "Kertas" (warm paper, today's look, the default), "Gelap" (dark) and one bold colour, which Didit picks. Names in English: "Paper", "Dark", and Didit's name for the bold one.
+  - P3, looks: three looks. "Kertas" (warm paper, today's look, the default), "Gelap" (dark) and "Hijau", a bold green chosen by Didit. Names in English: "Paper", "Dark" and "Green". Tech Lead picks the exact shades.
   - P4, auto-fit across pages: every page of one note uses the same text size, so a thread reads evenly. The size is never smaller than today's, so a note that needs several pages today splits exactly as it does today; only notes shorter than a full page get bigger text.
   - P5, page numbers: shown as "1/3" in the footer of every image. A note with only one page shows no page number. Page numbers are not part of the alt text.
   - P6, scope of looks: the look applies to the preview and the exported images only, not the rest of the app's screen.
