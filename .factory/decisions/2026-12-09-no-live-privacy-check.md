@@ -1,7 +1,7 @@
 # Decision: No live privacy-header check before launch
 
 - Date: 2026-12-09
-- Status: approved
+- Status: superseded by 2026-12-09-live-privacy-check.md
 - Decided by: Didit
 
 ## Context
