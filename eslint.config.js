@@ -16,6 +16,34 @@ export default tseslint.config(
     },
   },
   {
+    // Privacy: the app never talks to a server, so src/ can't use network APIs.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map((name) => ({
+          name,
+          message: 'Coret never sends anything over the network (conventions.md).',
+        })),
+      ],
+      'no-restricted-properties': [
+        'error',
+        ...['window', 'globalThis', 'self'].flatMap((object) =>
+          ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map((property) => ({
+            object,
+            property,
+            message: 'Coret never sends anything over the network (conventions.md).',
+          })),
+        ),
+        {
+          object: 'navigator',
+          property: 'sendBeacon',
+          message: 'Coret never sends anything over the network (conventions.md).',
+        },
+      ],
+    },
+  },
+  {
     // src/anon/ must stay extractable: it imports nothing from the rest of src/.
     files: ['src/anon/**/*.{ts,tsx}'],
     rules: {

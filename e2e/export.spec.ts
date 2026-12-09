@@ -4,6 +4,23 @@ import { expect, test, type Page } from '@playwright/test';
 import en from '../src/i18n/en.json' with { type: 'json' };
 import id from '../src/i18n/id.json' with { type: 'json' };
 
+// These tests read the exported images back with fetch(blob:), which the page's
+// connect-src 'none' blocks. They serve the page without its policy meta tag
+// (WebKit ignores bypassCSP for meta tags). privacy.spec.ts tests the policy.
+test.beforeEach(async ({ page }) => {
+  await page.route(
+    (url) => url.pathname === '/',
+    async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace(
+        /<meta http-equiv="Content-Security-Policy"[^>]*>/,
+        '',
+      );
+      await route.fulfill({ response, body });
+    },
+  );
+});
+
 const fixture = (name: string) =>
   readFileSync(fileURLToPath(new URL(`../.factory/fixtures/${name}`, import.meta.url)), 'utf8');
 const sample = fixture('sample-600-id.txt');
