@@ -230,6 +230,6 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 - Plan:
   - Host: Netlify, already set up and serving the site, per Didit on 2026-12-08 (`.factory/decisions/2026-12-08-hosting.md`). No hosting or config work: no `netlify.toml` and no `_redirects`.
   - Privacy header: Netlify applies `dist/_headers` with no config, so the CSP and extra headers from M1-T9's `public/_headers` reach the live site once T9 merges and Netlify redeploys. The meta tag in `index.html` stays as a backup.
-  - QA check on the live address: `curl -sI https://<address>/` returns `content-security-policy` containing `connect-src 'none'`. Then rerun `e2e/privacy.spec.ts` with `baseURL` set to the live address.
+  - No live privacy-header check: Didit chose to skip it on 2026-12-09. Privacy is covered by M1-T9's tests on the production build. If someone wants a spot check later, `curl -sI https://<address>/` should return `content-security-policy` containing `connect-src 'none'`.
   - Known and accepted: a mistyped path shows Netlify's own 404 page. Didit chose no redirect rule for now.
   - Risks: every push to `main` redeploys, so a merge after T11 passes means running T11 again. Didit can lock a deploy in Netlify for the launch window if he wants.
