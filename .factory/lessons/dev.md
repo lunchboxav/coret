@@ -25,3 +25,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-07-dev-5.md
 - rule: Before running `npm run check` in the shared checkout, make sure no leftover `vite preview --port 4173` from an earlier aborted run is still alive (check with `ps`). Stop only processes your own checkout started. Use a different port for one-off preview scripts.
 - why: In M1-T5, an aborted check left a preview server holding port 4173. The next `npm run check` failed with "port already used", and if it had reused that server it would have tested a stale build.
+
+## L-2026-12-09-01
+- role: dev
+- scope: candidate
+- trigger: failure
+- evidence: runs/2026-12-09-dev-10.md
+- rule: Avoid stacking a fix PR on a feature branch that is waiting to merge. If a PR has to be stacked, say in its description and in the hand-off that it must be retargeted to main before the base PR merges, and after any merge, check with `git merge-base --is-ancestor` that the stacked commit reached main.
+- why: In M1-T7, #23 was stacked on #19's branch. #19 merged first, then #23 merged into the already merged branch, so the fixes QA needed never reached main and the live site shipped with the bugs.
