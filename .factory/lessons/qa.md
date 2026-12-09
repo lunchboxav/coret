@@ -41,3 +41,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-07-qa-7.md
 - rule: When a criterion is about how emoji or fonts look "in WebKit", check that colour emoji were drawn (count colour pixels, look at one export), and record that headless WebKit on Linux uses Noto Color Emoji, not Apple Color Emoji. A pass there is not iPhone evidence, so keep the real-phone check open.
 - why: In M1-T6 the export-vs-preview test passed with 0 differing pixels in both engines, but both sides used the same Linux emoji font, so it can't show how emoji look on iOS Safari.
+
+## L-2026-12-09-01
+- role: qa
+- scope: candidate
+- trigger: self
+- evidence: runs/2026-12-09-qa-1.md
+- rule: For every button that starts an action (share, download, export, submit), double-tap it and tap it again while the first action is still running, and count the side effects (files saved, share calls, alerts). Treat "Invalid input" as covering repeated taps, not just odd text.
+- why: In M1-T7 the shared checklist had no repeated-tap item; only Boss's extra check caught that a double tap saved every image twice and that a second share tap showed a false error.
