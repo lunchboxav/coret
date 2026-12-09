@@ -55,7 +55,13 @@ Each is a behaviour a person can see or a test can assert.
 **Speed**
 - R24: On a mid-range Android phone, the user can type within 1 second of the page starting to load, and Lighthouse mobile performance is 90 or more. (Tech Lead defines the phone, cache and network conditions in M0-T3.)
 - R25: Paste-to-share takes under 10 seconds on a real Android phone and a real iPhone, measured as below.
-- R26: Each image shows only the note text and the mark: no page numbers, no style picker (one fixed style), no install-to-home-screen or offline mode in the MVP.
+- R26: No install-to-home-screen or offline mode in the MVP. (Amended 2026-12-09: page numbers and a style picker moved into the MVP by decisions/2026-12-09-design-pass-before-launch.md; see R27–R30.)
+
+**Design (added 2026-12-09, decisions/2026-12-09-design-pass-before-launch.md)**
+- R27: The note text is set as large as the page allows.
+- R28: The user can pick one of two or three looks for the images, and the choice is remembered on the device.
+- R29: Each image shows its page number (such as "1/3") and, if the user gave one, their name or handle in the footer, alongside the mark (R10).
+- R30: On desktop the preview sits beside the text field; on phones it sits directly under it.
 
 ## Non-goals
 - Accounts, login, backend, database.
@@ -66,7 +72,7 @@ Each is a behaviour a person can see or a test can assert.
 - Letting users remove the tool mark.
 - A domain in the tool mark, until Didit picks one.
 - Monetisation, and any tracking of content.
-- Page numbers on images, style options (light/dark, font size, background), page-view counts, offline use and install to home screen (MVP; Didit, 2026-12-07).
+- Page-view counts, user-set font size, offline use and install to home screen (MVP; Didit, 2026-12-07). Page numbers and a few looks were moved into the MVP on 2026-12-09 (R27–R30).
 
 ## How success is measured
 | Brief success criterion | Requirements | How it's checked |
@@ -90,7 +96,7 @@ Didit accepted these PM proposals on 2026-12-07 (decisions/2026-12-07-prd-open-q
 - Q5: autosaved draft with a clear action (R3).
 - Q7: each phone's own emoji, matching between preview and export (R11).
 - Q8: 10 X accounts other than Didit's within 7 days of launch (success table); launch day proposed above.
-- Q9 to Q12: no page numbers, one fixed style, no page-view counts, no offline or install (R26, Non-goals).
+- Q9 to Q12: no page numbers, one fixed style, no page-view counts, no offline or install (R26, Non-goals). Page numbers and one fixed style were reversed on 2026-12-09 (R27–R30).
 
 ## Open questions
 - Q6 [Didit]: Which phones to time paste-to-share on. This had no PM proposal. Proposal now: Didit's own Android phone and iPhone, with model and OS version written in the QA run summary. Needed before M1 QA, not before PRD approval.

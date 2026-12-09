@@ -19,7 +19,8 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 | R6, R7 | T4 |
 | R8 | T6 |
 | R9 | T5, T6 |
-| R10, R12, R26 | T5 |
+| R10, R12, R26 | T5, T13 |
+| R27, R28, R29, R30 | T13 |
 | R11 | T6, T11 |
 | R13 | T7, T11 |
 | R14, R15, R16 | T7 |
@@ -115,7 +116,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
   - [ ] The chosen size is still selected after a reload.
   - [ ] Every page shows the mark in a bottom corner: "ditulis di Coret" in Bahasa Indonesia, "written in Coret" in English. It has no domain and can't be turned off.
   - [ ] On a page filled to the last line, the mark doesn't overlap any text.
-  - [ ] Pages show only note text and the mark: no page numbers, and there's no style picker.
+  - [ ] Pages show only note text and the mark: no page numbers, and there's no style picker. (Superseded by M1-T13 on 2026-12-09; don't recheck after T13 merges.)
   - [ ] Put side by side with Apple Notes, Google Keep and Samsung Notes, the page style doesn't copy their layout, colours or icons. Didit confirms with a screenshot.
 - Plan:
   - Approach: `drawPage(ctx, page, size, lang)` in `src/render/` draws one page at full resolution (1080 px wide): an off-white background, dark grey Inter text at fixed metrics from `src/layout/metrics.ts`, and the mark ("ditulis di Coret" / "written in Coret" from i18n) small and grey in the reserved bottom-right band. No page numbers, no ruled lines, no yellow header and no app icons, so it reads as a plain note and not Apple Notes, Keep or Samsung Notes. Inter 400 is self-hosted from `@fontsource/inter` (latin and latin-ext woff2 copied into `src/assets/fonts/`, preloaded in `index.html`), and layout waits for `document.fonts.load('400 44px CoretInter')` before each run. The preview re-runs layout and drawing 150 ms after typing stops, reuses one canvas per page, and shrinks them only with CSS. The size picker saves `size` through `src/anon/settings.ts`.
@@ -171,6 +172,47 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
   - Test command: `npm run check`
   - Risks: At our font sizes a page probably never passes 1,000 characters, so the cut path is tested through unit tests and a stubbed page. The clipboard needs a secure context (HTTPS or localhost) and a user tap.
 
+## M1-T13: Design pass
+- Serves: R10, R12, R26, R27, R28, R29, R30 (decisions/2026-12-09-design-pass-before-launch.md)
+- Depends on: M1-T5 to M1-T8 (merged). Built after M1-T9 merges. M1-T11 depends on this task.
+- Size: four parts. Tech Lead may split it into smaller tasks if it won't fit one Dev run; the criteria stay the same.
+- Open questions for Didit, through Boss. The criteria below use PM's proposals, marked (P1) to (P6), until Didit answers:
+  - P1, the mark: the "ditulis di Coret" / "written in Coret" mark stays on every image and can't be removed (R10). The 7-day success count searches for it. The name or handle is added beside it, not instead of it.
+  - P2, name or handle: optional. One text field, up to 30 characters, shown on the images exactly as typed (no "@" added). When it's empty, nothing shows in its place.
+  - P3, looks: three looks. "Kertas" (warm paper, today's look, the default), "Gelap" (dark) and one bold colour, which Didit picks. Names in English: "Paper", "Dark", and Didit's name for the bold one.
+  - P4, auto-fit across pages: every page of one note uses the same text size, so a thread reads evenly. The size is never smaller than today's, so a note that needs several pages today splits exactly as it does today; only notes shorter than a full page get bigger text.
+  - P5, page numbers: shown as "1/3" in the footer of every image. A note with only one page shows no page number. Page numbers are not part of the alt text.
+  - P6, scope of looks: the look applies to the preview and the exported images only, not the rest of the app's screen.
+- Acceptance criteria:
+  - Auto-fit type (R27):
+    - [ ] With the one-word note "Halo", at each of 4:5, 1:1 and 9:16, the text is visibly larger than the sample's text, stays inside the page margins, and doesn't overlap the footer.
+    - [ ] With a note that exactly fills one page at today's size, the result is still one page, at today's size (P4).
+    - [ ] With the sample, at each size, the page count and every page break are the same as on `main` before this task (P4). QA records the before and after counts in the run summary.
+    - [ ] Every page of a multi-page note uses the same text size (P4).
+    - [ ] Typing more text into a short note shrinks the text step by step in the preview, and once it no longer fits on one page at today's size, it splits into two pages. Deleting text reverses this.
+    - [ ] At the largest text size, a single word too long for one line (a long URL, say) wraps within the page and never runs off the edge or splits across pages (R7).
+    - [ ] Emptying the field shows no pages and the existing empty hint, with no error (R2).
+  - Looks (R28):
+    - [ ] A look picker offers the looks in P3, with names in Bahasa Indonesia and English following the UI language. "Kertas" is selected on a first visit.
+    - [ ] Picking a look changes every preview page at once, and the exported images match the preview in that look, at each size (R8).
+    - [ ] The chosen look is still selected after a reload, and after the draft is cleared.
+    - [ ] In every look, the note text, the mark, the page number and the name have a contrast ratio of at least 4.5:1 against the background. QA records the measured ratios.
+    - [ ] Put side by side with Apple Notes, Google Keep and Samsung Notes, no look copies their layout, colours or icons (R12). Didit confirms from screenshots of every look.
+    - [ ] Changing the look doesn't change the page count or page breaks.
+  - Footer: page numbers and name (R29):
+    - [ ] A three-page note shows "1/3", "2/3" and "3/3" on its pages, in order, in the preview and in the exported images (P5).
+    - [ ] A one-page note shows no page number (P5). A 25-page note shows "1/25" to "25/25".
+    - [ ] Copied alt text never includes the page number or the name (P5).
+    - [ ] With a name typed, for example "Didit 🏀", it appears exactly as typed on every page's footer, with the emoji intact. The mark is still there on every page (P1).
+    - [ ] With the name field empty or only spaces, the footer shows only the page number (if any) and the mark, with no leftover symbol or gap where the name would go (P2).
+    - [ ] The name field takes no more than 30 characters; extra typing or pasting is cut at 30 (P2). A 30-character name fits on one footer line at every size and doesn't overlap the page number, the mark or the note text.
+    - [ ] The name is still there after a reload, and is kept when the draft is cleared. It's stored only on the device, in `coret:settings` (M1-T9's storage rule).
+    - [ ] On a page filled to the last line, no footer item overlaps the note text.
+  - Preview layout (R30):
+    - [ ] On a 1280 px wide desktop window, the preview sits beside the text field, and both are visible without scrolling sideways.
+    - [ ] On a 360 px wide phone screen, the preview sits directly under the text field, with no sideways scrolling (R23).
+    - [ ] In both layouts, the size picker, look picker, name field, share and download actions are all reachable, and the copy button still sits next to each page's preview (R18).
+
 ## M1-T9: Privacy check
 - Serves: R20, R21
 - Depends on: M1-T7, M1-T8
@@ -198,7 +240,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 
 ## M1-T11: Real-phone check
 - Serves: R3, R11, R13, R18, R19, R25
-- Depends on: M1-T9, M1-T10, and Didit's Netlify address (T11 runs on the production build)
+- Depends on: M1-T9, M1-T10, M1-T13, and Didit's Netlify address, coret-app.netlify.app (T11 runs on the production build, with T13's design)
 - Owner: QA, with Didit holding the phones
 - Devices: Didit's iPhone 13 with Safari (decisions/2026-12-07-test-devices.md). The Android criteria below are reported as not run until an Android phone is available, never as passed.
 - Acceptance criteria:
