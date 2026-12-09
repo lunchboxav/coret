@@ -271,3 +271,22 @@ body {
 .export-error p {
   margin: 0;
 }
+
+.share-bar {
+  margin-bottom: 12px;
+}
+
+.share-bar .button {
+  width: 100%;
+}
+
+.share-bar .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.share-note {
+  margin: 6px 0 0;
+  color: #5c5c5c;
+  font-size: 0.85rem;
+}

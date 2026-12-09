@@ -23,5 +23,10 @@
   "alt.cut": "This page has more than 1,000 characters, so the alt text was cut at the last whole word that fits.",
   "alt.error": "Couldn't copy. Copy the text by hand from your note.",
   "export.error": "Couldn't make the images. Your text is safe, try again.",
-  "export.retry": "Try again"
+  "export.retry": "Try again",
+  "share.share": "Share images",
+  "share.download": "Download images",
+  "share.empty": "Write or paste something first, then you can share the images.",
+  "share.tooMany": "There are too many images for one post, so download them all and split them across posts.",
+  "share.unsupported": "This browser can't share images directly, so download them and attach them to your post."
 }

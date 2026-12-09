@@ -23,5 +23,10 @@
   "alt.cut": "Teks halaman ini lebih dari 1.000 karakter, jadi teks alt dipotong di kata terakhir yang muat.",
   "alt.error": "Gagal menyalin. Salin teksnya secara manual dari catatan.",
   "export.error": "Gagal membuat gambar. Tulisanmu aman, coba lagi.",
-  "export.retry": "Coba lagi"
+  "export.retry": "Coba lagi",
+  "share.share": "Bagikan gambar",
+  "share.download": "Unduh gambar",
+  "share.empty": "Tulis atau tempel sesuatu dulu, lalu gambarnya bisa dibagikan.",
+  "share.tooMany": "Gambarnya terlalu banyak untuk satu postingan, jadi unduh semuanya lalu bagi ke beberapa postingan.",
+  "share.unsupported": "Browser ini belum bisa membagikan gambar langsung, jadi unduh gambarnya lalu lampirkan di postinganmu."
 }
