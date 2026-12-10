@@ -33,3 +33,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-09-dev-10.md
 - rule: Avoid stacking a fix PR on a feature branch that is waiting to merge. If a PR has to be stacked, say in its description and in the hand-off that it must be retargeted to main before the base PR merges, and after any merge, check with `git merge-base --is-ancestor` that the stacked commit reached main.
 - why: In M1-T7, #23 was stacked on #19's branch. #19 merged first, then #23 merged into the already merged branch, so the fixes QA needed never reached main and the live site shipped with the bugs.
+
+## L-2026-12-09-02
+- role: dev
+- scope: candidate
+- trigger: self
+- evidence: runs/2026-12-09-dev-11.md
+- rule: When a task tightens the page's CSP, run the whole e2e suite, not just the new spec. Test helpers that read blobs back with `fetch` break under `connect-src 'none'`, and Playwright's `bypassCSP` doesn't cover meta-tag CSP in WebKit, so strip the meta tag with `page.route` instead.
+- why: In M1-T9, the new CSP failed 17 existing export and share tests in both browsers. The app was fine; only the tests' `fetch(blob:)` readback was blocked.
