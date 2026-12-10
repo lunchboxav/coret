@@ -25,3 +25,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-07-tech-lead-6.md, runs/2026-12-07-qa-5.md
 - rule: To check built HTML, parse it or join it into one line first (`tr '\n' ' '`), never grep it a line at a time. Vite keeps tags written over several lines as they are.
 - why: I reported the font preload as missing from `dist/index.html` on PR #8. It was there, written over several lines. QA caught it.
+
+## L-2026-12-10-01
+- role: tech-lead
+- scope: local
+- trigger: failure
+- evidence: runs/2026-12-10-qa-2.md, runs/2026-12-10-tech-lead-3.md
+- rule: When a plan shrinks text to fit, don't add a minimum size unless something else guarantees the fit, such as truncation or wrapping. A unit test for the fit must assert the width at every size, with no exception at the floor.
+- why: My M1-T13a plan put a 20 px floor on the footer. A name of 30 wide emoji didn't fit at 20 px, overlapped the page number and ran past the margin. `footer.test.ts` skipped its width check at the floor, and my review approved #39. QA caught it.

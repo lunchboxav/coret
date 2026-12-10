@@ -49,3 +49,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-09-qa-1.md
 - rule: For every button that starts an action (share, download, export, submit), double-tap it and tap it again while the first action is still running, and count the side effects (files saved, share calls, alerts). Treat "Invalid input" as covering repeated taps, not just odd text.
 - why: In M1-T7 the shared checklist had no repeated-tap item; only Boss's extra check caught that a double tap saved every image twice and that a second share tap showed a false error.
+
+## L-2026-12-10-02
+- role: qa
+- scope: candidate
+- trigger: self
+- evidence: runs/2026-12-10-qa-2.md
+- rule: For any "fits" or "no overlap" criterion on drawn text, test the widest allowed input (for example 30 wide emoji, not only 30 wide letters) with real canvas rendering in both engines and both languages, and measure the ink bounds and gaps in pixels. Don't rely on unit tests that use a fake measurer.
+- why: In M1-T13a the footer unit test used a fake emoji width and skipped the width check at the 20 px floor, so it passed while 30 basketball emoji in the name covered the page number.

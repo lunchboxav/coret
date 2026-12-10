@@ -41,3 +41,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-09-dev-11.md
 - rule: When a task tightens the page's CSP, run the whole e2e suite, not just the new spec. Test helpers that read blobs back with `fetch` break under `connect-src 'none'`, and Playwright's `bypassCSP` doesn't cover meta-tag CSP in WebKit, so strip the meta tag with `page.route` instead.
 - why: In M1-T9, the new CSP failed 17 existing export and share tests in both browsers. The app was fine; only the tests' `fetch(blob:)` readback was blocked.
+
+## L-2026-12-10-01
+- role: dev
+- scope: local
+- trigger: self
+- evidence: runs/2026-12-10-dev-12.md
+- rule: In e2e tests, after changing the note, wait until the preview canvases show that text (their aria-labels) before reading `data-export="ready"` or canvas attributes. The preview follows the note after a 150 ms delay, so the previous text's "ready" state can satisfy the wait.
+- why: In M1-T13a, the new design e2e read the font size while the preview still showed the previous sample, so "Halo" looked like it was still at 44 px.
