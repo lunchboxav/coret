@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import en from '../src/i18n/en.json' with { type: 'json' };
 import id from '../src/i18n/id.json' with { type: 'json' };
 
 // These tests read exported images back with fetch(blob:), which connect-src 'none'
@@ -151,6 +152,39 @@ function exportsMatchPreview(page: Page) {
       }),
     );
   });
+}
+
+/**
+ * Ink columns in the footer band of one preview page: the leftmost and rightmost ink,
+ * and the widest empty stretch between two ink columns (the gap between the page
+ * number on the left and the name and mark on the right).
+ */
+function footerBand(page: Page, index: number) {
+  return canvases(page)
+    .nth(index)
+    .evaluate((c: HTMLCanvasElement) => {
+      const top = c.height - 112;
+      const d = c.getContext('2d')!.getImageData(0, top, c.width, 112).data;
+      const bg = [d[0], d[1], d[2]];
+      const inked: boolean[] = [];
+      for (let x = 0; x < c.width; x++) {
+        let ink = false;
+        for (let y = 0; y < 112 && !ink; y++) {
+          const i = (y * c.width + x) * 4;
+          if (Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) > 30) ink = true;
+        }
+        inked.push(ink);
+      }
+      const left = inked.indexOf(true);
+      const right = inked.lastIndexOf(true);
+      let widestGap = 0;
+      let run = 0;
+      for (let x = left; x >= 0 && x <= right; x++) {
+        run = inked[x] ? 0 : run + 1;
+        widestGap = Math.max(widestGap, run);
+      }
+      return { left, right, widestGap, width: c.width };
+    });
 }
 
 test.describe('auto-fit type', () => {
@@ -310,4 +344,31 @@ test.describe('footer: page numbers and name', () => {
         .evaluate((c: HTMLCanvasElement) => c.toDataURL()),
     ).toBe(before);
   });
+
+  // QA failed #39 here: 30 wide emoji at the old 20 px floor covered the page number.
+  for (const lang of ['id', 'en'] as const) {
+    for (const size of SIZES) {
+      test(`a name of 30 × 🏀 on a three-page note stays inside the margins and clear of the page number at ${size} in ${lang}`, async ({
+        page,
+      }) => {
+        if (lang === 'en') await page.getByRole('button', { name: id['lang.en.name'] }).click();
+        const labels = lang === 'en' ? en : id;
+        await page.getByRole('button', { name: labels[size] }).click();
+        await fillWithPages(page, 3);
+        await nameField(page).fill('🏀'.repeat(30));
+        await expect(nameField(page)).toHaveValue('🏀'.repeat(30));
+        await ready(page);
+
+        for (let i = 0; i < 3; i++) {
+          const band = await footerBand(page, i);
+          expect(band.left).toBeGreaterThanOrEqual(96);
+          expect(band.right).toBeLessThanOrEqual(band.width - 96);
+        }
+        // On the last page, the page number's ink and the name's ink are apart.
+        const last = await footerBand(page, 2);
+        expect(last.widestGap).toBeGreaterThanOrEqual(20);
+        expect((await exportsMatchPreview(page)).every(Boolean)).toBe(true);
+      });
+    }
+  }
 });

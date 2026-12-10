@@ -1,7 +1,5 @@
 import { MARK_FONT_SIZE } from './style';
 
-/** Smallest footer size when a long name and a page number don't fit on one line. */
-export const FOOTER_MIN_FONT_SIZE = 20;
 /** Least space between the page number and the right side. */
 export const FOOTER_GAP = 40;
 const SEPARATOR = ' · ';
@@ -33,11 +31,13 @@ export function footerLayout(
   const right = trimmed === '' ? mark : `${trimmed}${SEPARATOR}${mark}`;
   const pageNumber = pageCount > 1 ? `${index + 1}/${pageCount}` : null;
 
-  for (let fontSize = MARK_FONT_SIZE; fontSize > FOOTER_MIN_FONT_SIZE; fontSize--) {
+  // Step down 1 px at a time until it fits. There is no minimum size: a long name of
+  // wide emoji only gets smaller and is never cut (P2).
+  for (let fontSize = MARK_FONT_SIZE; fontSize > 1; fontSize--) {
     const used =
       measure(right, fontSize) +
       (pageNumber === null ? 0 : measure(pageNumber, fontSize) + FOOTER_GAP);
     if (used <= available) return { fontSize, pageNumber, right };
   }
-  return { fontSize: FOOTER_MIN_FONT_SIZE, pageNumber, right };
+  return { fontSize: 1, pageNumber, right };
 }

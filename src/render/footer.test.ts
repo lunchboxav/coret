@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PAGE_METRICS } from '../layout/metrics';
 import type { PageSize } from '../limits';
-import { footerLayout, FOOTER_GAP, FOOTER_MIN_FONT_SIZE } from './footer';
+import { footerLayout, FOOTER_GAP } from './footer';
 import { MARK_FONT_SIZE } from './style';
 
 const SIZES: PageSize[] = ['4:5', '1:1', '9:16'];
@@ -38,14 +38,30 @@ describe.each(SIZES)('footerLayout at %s', (size) => {
     expect(footerLayout(24, 25, '', 'ditulis di Coret', available, latin).pageNumber).toBe('25/25');
   });
 
-  it.each([
-    ['30 × W', 'W'.repeat(30), latin],
-    ['30 wide emoji', '🏀'.repeat(30), wide],
-  ])('keeps a 25-page footer with %s on one line without overlap', (_, name, measure) => {
-    const f = footerLayout(24, 25, name, 'written in Coret', available, measure);
-    const used = measure(f.right, f.fontSize) + measure(f.pageNumber!, f.fontSize) + FOOTER_GAP;
-    expect(f.fontSize).toBeGreaterThanOrEqual(FOOTER_MIN_FONT_SIZE);
-    expect(f.fontSize).toBeLessThanOrEqual(MARK_FONT_SIZE);
-    if (f.fontSize > FOOTER_MIN_FONT_SIZE) expect(used).toBeLessThanOrEqual(available);
+  describe.each([
+    ['ID', 'ditulis di Coret'],
+    ['EN', 'written in Coret'],
+  ])('in %s', (_, mark) => {
+    it.each([
+      ['30 × W', 'W'.repeat(30)],
+      ['30 × 🏀', '🏀'.repeat(30)],
+      ['30 × 👨‍👩‍👧‍👦', '👨‍👩‍👧‍👦'.repeat(30)],
+    ])('keeps a 30-character name of %s on one line without overlap', (__, name) => {
+      // With a page number (last page of 25 and of 3) and without one (one-page note).
+      for (const [index, pageCount] of [
+        [24, 25],
+        [2, 3],
+        [0, 1],
+      ]) {
+        const f = footerLayout(index, pageCount, name, mark, available, wide);
+        const used =
+          wide(f.right, f.fontSize) +
+          (f.pageNumber === null ? 0 : wide(f.pageNumber, f.fontSize) + FOOTER_GAP);
+        expect(f.fontSize).toBeGreaterThan(0);
+        expect(f.fontSize).toBeLessThanOrEqual(MARK_FONT_SIZE);
+        expect(used).toBeLessThanOrEqual(available);
+        expect(f.right).toBe(`${name} · ${mark}`);
+      }
+    });
   });
 });
