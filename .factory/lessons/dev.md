@@ -49,3 +49,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-10-dev-12.md
 - rule: In e2e tests, after changing the note, wait until the preview canvases show that text (their aria-labels) before reading `data-export="ready"` or canvas attributes. The preview follows the note after a 150 ms delay, so the previous text's "ready" state can satisfy the wait.
 - why: In M1-T13a, the new design e2e read the font size while the preview still showed the previous sample, so "Halo" looked like it was still at 44 px.
+
+## L-2026-12-10-02
+- role: dev
+- scope: local
+- trigger: failure
+- evidence: runs/2026-12-10-dev-13.md
+- rule: Never write a test assertion behind a condition that skips exactly the case where the behaviour can fail. For a size floor or limit, assert the requirement (it fits, no overlap) in every case, including at the limit.
+- why: In M1-T13a, `footer.test.ts` checked the footer width only when the size was above the 20 px floor. A name of 30 wide emoji hit the floor, overflowed, and QA caught it on #39.
