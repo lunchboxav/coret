@@ -29,5 +29,7 @@
   "share.empty": "Tulis atau tempel sesuatu dulu, lalu gambarnya bisa dibagikan.",
   "share.tooMany": "Gambarnya terlalu banyak untuk satu postingan, jadi unduh semuanya lalu bagi ke beberapa postingan.",
   "share.unsupported": "Browser ini belum bisa membagikan gambar langsung, jadi unduh gambarnya lalu lampirkan di postinganmu.",
-  "share.error": "Gagal membuka menu bagikan. Tulisanmu aman, coba lagi."
+  "share.error": "Gagal membuka menu bagikan. Tulisanmu aman, coba lagi.",
+  "name.label": "Nama atau handle (opsional)",
+  "name.placeholder": "Muncul di bawah tiap gambar"
 }

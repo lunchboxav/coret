@@ -2,7 +2,14 @@ import type { Lang } from '../anon/settings';
 import type { Page } from '../layout/layout';
 import { PAGE_METRICS } from '../layout/metrics';
 import type { PageSize } from '../limits';
-import { drawPage, type PageContext } from './drawPage';
+import {
+  DEFAULT_FOOTER,
+  DEFAULT_TYPOGRAPHY,
+  drawPage,
+  type FooterInfo,
+  type PageContext,
+  type Typography,
+} from './drawPage';
 
 /** The part of HTMLCanvasElement export uses, so tests can pass a fake. */
 export interface ExportCanvas {
@@ -26,6 +33,8 @@ export async function exportPng(
   size: PageSize,
   lang: Lang,
   createCanvas: CanvasFactory = browserCanvas,
+  typography: Typography = DEFAULT_TYPOGRAPHY,
+  footer: FooterInfo = DEFAULT_FOOTER,
 ): Promise<Blob> {
   const { width, height } = PAGE_METRICS[size];
   const canvas = createCanvas();
@@ -34,7 +43,7 @@ export async function exportPng(
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D context unavailable');
-    drawPage(ctx, page, size, lang);
+    drawPage(ctx, page, size, lang, typography, footer);
     return await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob((blob) => {
         if (blob) resolve(blob);
@@ -58,11 +67,18 @@ export async function exportPages(
   lang: Lang,
   cancelled: () => boolean = () => false,
   createCanvas: CanvasFactory = browserCanvas,
+  typography: Typography = DEFAULT_TYPOGRAPHY,
+  name = '',
 ): Promise<Blob[] | null> {
   const blobs: Blob[] = [];
   for (const page of pages) {
     if (cancelled()) return null;
-    blobs.push(await exportPng(page, size, lang, createCanvas));
+    blobs.push(
+      await exportPng(page, size, lang, createCanvas, typography, {
+        pageCount: pages.length,
+        name,
+      }),
+    );
   }
   return cancelled() ? null : blobs;
 }

@@ -23,6 +23,8 @@ function recorder() {
     textAlign: 'start',
     textBaseline: 'alphabetic',
     fillRect() {},
+    measureText: (text: string) =>
+      ({ width: text.length * fontSize(ctx.font) * 0.6 }) as TextMetrics,
     fillText(text: string, x: number, y: number) {
       calls.push({ text, x, y, font: ctx.font, align: ctx.textAlign, baseline: ctx.textBaseline });
     },
@@ -111,5 +113,32 @@ describe('drawPage', () => {
     const { ctx, calls } = recorder();
     drawPage(ctx, { ...page, index: 4 }, '4:5', 'id');
     expect(calls.map((c) => c.text)).toEqual(['halo', 'dunia', 'ditulis di Coret']);
+  });
+});
+
+describe('drawPage footer and typography (M1-T13a)', () => {
+  const page: Page = { index: 1, lines: ['halo'], text: 'halo', start: 0, end: 4 };
+
+  it('draws the page number on the left and name · mark on the right for multi-page notes', () => {
+    const { ctx, calls } = recorder();
+    drawPage(ctx, page, '4:5', 'id', undefined, { pageCount: 3, name: 'Didit' });
+    const footer = calls.slice(1);
+    expect(footer.map((c) => c.text)).toEqual(['Didit · ditulis di Coret', '2/3']);
+    expect(footer[0].align).toBe('right');
+    expect(footer[1].align).toBe('left');
+    expect(footer[1].x).toBe(PAGE_METRICS['4:5'].paddingX);
+  });
+
+  it('draws no page number on a one-page note, and only the mark without a name', () => {
+    const { ctx, calls } = recorder();
+    drawPage(ctx, { ...page, index: 0 }, '4:5', 'id', undefined, { pageCount: 1, name: '  ' });
+    expect(calls.map((c) => c.text)).toEqual(['halo', 'ditulis di Coret']);
+  });
+
+  it('draws the note text at the fitted size', () => {
+    const { ctx, calls } = recorder();
+    drawPage(ctx, page, '4:5', 'id', { fontSize: 120, lineHeight: 180 });
+    expect(fontSize(calls[0].font)).toBe(120);
+    expect(calls[0].y).toBe(PAGE_METRICS['4:5'].paddingTop + (180 - 120) / 2);
   });
 });
