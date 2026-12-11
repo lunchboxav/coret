@@ -57,3 +57,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-10-qa-2.md
 - rule: For any "fits" or "no overlap" criterion on drawn text, test the widest allowed input (for example 30 wide emoji, not only 30 wide letters) with real canvas rendering in both engines and both languages, and measure the ink bounds and gaps in pixels. Don't rely on unit tests that use a fake measurer.
 - why: In M1-T13a the footer unit test used a fake emoji width and skipped the width check at the 20 px floor, so it passed while 30 basketball emoji in the name covered the page number.
+
+## L-2026-12-11-01
+- role: qa
+- scope: candidate
+- trigger: self
+- evidence: runs/2026-12-11-qa-3.md
+- rule: When a change adds a script that starts its own server and then measures or tests it (perf, e2e, screenshot jobs), occupy its port with a different page first and check the script fails, or still measures the right app. Treat "Errors" as covering the harness, not only the app.
+- why: In M1-T10 `npm run perf` printed 100/100/100 and exited 0 while port 4174 served a page titled "NOT CORET", because it accepted any OK response; the shared checklist had no harness item.
