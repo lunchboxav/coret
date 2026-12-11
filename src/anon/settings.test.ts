@@ -32,19 +32,32 @@ describe('settings', () => {
 
   it('round-trips a saved language', () => {
     saveSettings({ lang: 'en', name: '' }, store);
-    expect(loadSettings(store)).toEqual({ v: 1, size: '4:5', lang: 'en', name: '' });
+    expect(loadSettings(store)).toEqual({
+      v: 1,
+      size: '4:5',
+      lang: 'en',
+      name: '',
+      look: 'kertas',
+    });
     expect(JSON.parse(store.getItem(SETTINGS_KEY)!)).toEqual({
       v: 1,
       size: '4:5',
       lang: 'en',
       name: '',
+      look: 'kertas',
     });
   });
 
   it('keeps other settings when one changes', () => {
     saveSettings({ size: '1:1' }, store);
     saveSettings({ lang: 'en', name: '' }, store);
-    expect(loadSettings(store)).toEqual({ v: 1, size: '1:1', lang: 'en', name: '' });
+    expect(loadSettings(store)).toEqual({
+      v: 1,
+      size: '1:1',
+      lang: 'en',
+      name: '',
+      look: 'kertas',
+    });
   });
 
   it('defaults to Bahasa Indonesia when nothing is saved', () => {
@@ -95,13 +108,25 @@ describe('name setting', () => {
   it('defaults to an empty name, also for settings saved before names existed', () => {
     expect(loadSettings(store).name).toBe('');
     store.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, size: '1:1', lang: 'en' }));
-    expect(loadSettings(store)).toEqual({ v: 1, size: '1:1', lang: 'en', name: '' });
+    expect(loadSettings(store)).toEqual({
+      v: 1,
+      size: '1:1',
+      lang: 'en',
+      name: '',
+      look: 'kertas',
+    });
   });
 
   it('saves the name exactly as typed and keeps the other settings', () => {
     saveSettings({ lang: 'en' }, store);
-    saveSettings({ name: 'Didit 🏀' }, store);
-    expect(loadSettings(store)).toEqual({ v: 1, size: '4:5', lang: 'en', name: 'Didit 🏀' });
+    saveSettings({ name: 'Didit 🏀', look: 'kertas' }, store);
+    expect(loadSettings(store)).toEqual({
+      v: 1,
+      size: '4:5',
+      lang: 'en',
+      name: 'Didit 🏀',
+      look: 'kertas',
+    });
   });
 
   it('caps the name at 30 graphemes, counting an emoji as one', () => {
@@ -115,5 +140,45 @@ describe('name setting', () => {
   it('falls back to an empty name when the saved name is not text', () => {
     store.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, size: '4:5', lang: 'id', name: 7 }));
     expect(loadSettings(store).name).toBe('');
+  });
+});
+
+describe('look setting', () => {
+  let store: MemoryStorage;
+  beforeEach(() => {
+    store = new MemoryStorage();
+  });
+
+  it('defaults to Kertas, also for settings saved before looks existed', () => {
+    expect(loadSettings(store).look).toBe('kertas');
+    store.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, size: '1:1', lang: 'en', name: 'Didit' }));
+    expect(loadSettings(store)).toEqual({
+      v: 1,
+      size: '1:1',
+      lang: 'en',
+      name: 'Didit',
+      look: 'kertas',
+    });
+  });
+
+  it('saves the look and keeps the other settings', () => {
+    saveSettings({ lang: 'en', name: 'Didit' }, store);
+    saveSettings({ look: 'gelap' }, store);
+    expect(loadSettings(store)).toEqual({
+      v: 1,
+      size: '4:5',
+      lang: 'en',
+      name: 'Didit',
+      look: 'gelap',
+    });
+    saveSettings({ look: 'hijau' }, store);
+    expect(loadSettings(store).look).toBe('hijau');
+  });
+
+  it('falls back to Kertas when the saved look is unknown', () => {
+    store.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, size: '4:5', lang: 'id', look: 'merah' }));
+    expect(loadSettings(store).look).toBe('kertas');
+    store.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, size: '4:5', lang: 'id', look: 3 }));
+    expect(loadSettings(store).look).toBe('kertas');
   });
 });

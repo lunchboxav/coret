@@ -1,4 +1,5 @@
-import type { Lang } from '../anon/settings';
+import type { Lang, Look } from '../anon/settings';
+import { DEFAULT_LOOK } from './looks';
 import type { Page } from '../layout/layout';
 import { PAGE_METRICS } from '../layout/metrics';
 import type { PageSize } from '../limits';
@@ -35,6 +36,7 @@ export async function exportPng(
   createCanvas: CanvasFactory = browserCanvas,
   typography: Typography = DEFAULT_TYPOGRAPHY,
   footer: FooterInfo = DEFAULT_FOOTER,
+  look: Look = DEFAULT_LOOK,
 ): Promise<Blob> {
   const { width, height } = PAGE_METRICS[size];
   const canvas = createCanvas();
@@ -43,7 +45,7 @@ export async function exportPng(
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D context unavailable');
-    drawPage(ctx, page, size, lang, typography, footer);
+    drawPage(ctx, page, size, lang, typography, footer, look);
     return await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob((blob) => {
         if (blob) resolve(blob);
@@ -69,15 +71,21 @@ export async function exportPages(
   createCanvas: CanvasFactory = browserCanvas,
   typography: Typography = DEFAULT_TYPOGRAPHY,
   name = '',
+  look: Look = DEFAULT_LOOK,
 ): Promise<Blob[] | null> {
   const blobs: Blob[] = [];
   for (const page of pages) {
     if (cancelled()) return null;
     blobs.push(
-      await exportPng(page, size, lang, createCanvas, typography, {
-        pageCount: pages.length,
-        name,
-      }),
+      await exportPng(
+        page,
+        size,
+        lang,
+        createCanvas,
+        typography,
+        { pageCount: pages.length, name },
+        look,
+      ),
     );
   }
   return cancelled() ? null : blobs;

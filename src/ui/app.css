@@ -313,3 +313,87 @@ body {
   outline: 2px solid #3d6df2;
   outline-offset: 1px;
 }
+
+.look-picker {
+  display: flex;
+  gap: 8px;
+}
+.look-option {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid #d9d6cf;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.look-option[aria-pressed='true'] {
+  border-color: #1f1f1f;
+  background: #1f1f1f;
+  color: #fff;
+}
+.look-option:focus-visible {
+  outline: 2px solid #3d6df2;
+  outline-offset: 1px;
+}
+.look-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #d9d6cf;
+  border-radius: 50%;
+}
+
+/* Narrow screens: #app is a plain block, so .page's gap never reaches the control rows.
+   Give it the same 12 px column gap. Only below 960 px, so the desktop grid keeps #app as display: contents (M1-T13b spacing fix). */
+@media (max-width: 959.98px) {
+  #app {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+/* Wide screens: the editor and controls on the left, the preview beside them (M1-T13b, R30).
+   #app holds the controls and the preview, so it lets its children join .page's grid. */
+@media (min-width: 960px) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto 1fr auto;
+    column-gap: 24px;
+    align-items: start;
+    max-width: 1280px;
+  }
+  #app {
+    display: contents;
+  }
+  .page > .header,
+  .page > .note,
+  #app > .note-actions,
+  #app > .size-picker,
+  #app > .look-picker,
+  #app > .name-field,
+  #app > .privacy {
+    grid-column: 1;
+  }
+  #app > .preview {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding-top: 16px;
+  }
+  #app > .preview .preview-pages {
+    grid-template-columns: 1fr;
+  }
+}
