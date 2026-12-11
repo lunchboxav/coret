@@ -31,5 +31,9 @@
   "share.unsupported": "This browser can't share images directly, so download them and attach them to your post.",
   "share.error": "Couldn't open sharing. Your text is safe, try again.",
   "name.label": "Name or handle (optional)",
-  "name.placeholder": "Shown at the bottom of each image"
+  "name.placeholder": "Shown at the bottom of each image",
+  "look.label": "Image look",
+  "look.kertas": "Paper",
+  "look.gelap": "Dark",
+  "look.hijau": "Green"
 }

@@ -1,10 +1,11 @@
-import type { Lang } from '../anon/settings';
+import type { Lang, Look } from '../anon/settings';
 import { messages } from '../i18n';
 import type { Page } from '../layout/layout';
 import { FONT_SIZE, LINE_HEIGHT, PAGE_METRICS } from '../layout/metrics';
 import { footerLayout, type FooterMeasure } from './footer';
 import type { PageSize } from '../limits';
-import { BACKGROUND, MARK_COLOR, TEXT_COLOR, textFont } from './style';
+import { DEFAULT_LOOK, LOOKS } from './looks';
+import { textFont } from './style';
 
 /** The part of CanvasRenderingContext2D drawPage uses, so tests can pass a recorder. */
 export type PageContext = Pick<
@@ -59,13 +60,15 @@ export function drawPage(
   lang: Lang,
   typography: Typography = DEFAULT_TYPOGRAPHY,
   footer: FooterInfo = DEFAULT_FOOTER,
+  look: Look = DEFAULT_LOOK,
 ): void {
   const m = PAGE_METRICS[size];
+  const colours = LOOKS[look];
 
-  ctx.fillStyle = BACKGROUND;
+  ctx.fillStyle = colours.background;
   ctx.fillRect(0, 0, m.width, m.height);
 
-  ctx.fillStyle = TEXT_COLOR;
+  ctx.fillStyle = colours.text;
   ctx.font = textFont(typography.fontSize);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
@@ -87,7 +90,7 @@ export function drawPage(
     measure,
   );
   const y = m.height - m.markBand / 2;
-  ctx.fillStyle = MARK_COLOR;
+  ctx.fillStyle = colours.muted;
   ctx.font = textFont(f.fontSize);
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'right';

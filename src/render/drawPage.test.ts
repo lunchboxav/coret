@@ -142,3 +142,47 @@ describe('drawPage footer and typography (M1-T13a)', () => {
     expect(calls[0].y).toBe(PAGE_METRICS['4:5'].paddingTop + (180 - 120) / 2);
   });
 });
+
+describe('drawPage looks', () => {
+  function styleRecorder() {
+    const fills: { op: 'rect' | 'text'; text?: string; style: string }[] = [];
+    const ctx: PageContext = {
+      fillStyle: '',
+      font: '',
+      textAlign: 'start',
+      textBaseline: 'alphabetic',
+      fillRect() {
+        fills.push({ op: 'rect', style: String(ctx.fillStyle) });
+      },
+      measureText: (text: string) => ({ width: text.length * 10 }) as TextMetrics,
+      fillText(text: string) {
+        fills.push({ op: 'text', text, style: String(ctx.fillStyle) });
+      },
+    };
+    return { ctx, fills };
+  }
+
+  const page: Page = { index: 1, lines: ['Halo dunia'], text: 'Halo dunia', start: 0, end: 0 };
+
+  it.each(['kertas', 'gelap', 'hijau'] as const)(
+    '%s paints its background, text colour and muted footer colour',
+    async (look) => {
+      const { LOOKS } = await import('./looks');
+      const { ctx, fills } = styleRecorder();
+      drawPage(ctx, page, '4:5', 'id', undefined, { pageCount: 3, name: 'Didit' }, look);
+      expect(fills[0]).toEqual({ op: 'rect', style: LOOKS[look].background });
+      const texts = fills.filter((f) => f.op === 'text');
+      expect(texts.find((f) => f.text === 'Halo dunia')?.style).toBe(LOOKS[look].text);
+      expect(texts.find((f) => f.text === '2/3')?.style).toBe(LOOKS[look].muted);
+      expect(texts.find((f) => f.text?.startsWith('Didit'))?.style).toBe(LOOKS[look].muted);
+      expect(texts).toHaveLength(3);
+    },
+  );
+
+  it('draws the default look, Kertas, when no look is given', async () => {
+    const { LOOKS } = await import('./looks');
+    const { ctx, fills } = styleRecorder();
+    drawPage(ctx, page, '4:5', 'id');
+    expect(fills[0].style).toBe(LOOKS.kertas.background);
+  });
+});

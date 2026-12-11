@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { clearDraft, loadDraft, saveDraft } from '../anon/draft';
-import { capName, loadSettings, saveSettings, type Lang, type PageSize } from '../anon/settings';
+import {
+  capName,
+  loadSettings,
+  saveSettings,
+  type Lang,
+  type Look,
+  type PageSize,
+} from '../anon/settings';
 import { setLocale, t } from '../i18n';
 import { ClearButton } from './ClearButton';
 import { LangToggle } from './LangToggle';
+import { LookPicker } from './LookPicker';
 import { NameField } from './NameField';
 import { Preview } from './Preview';
 import { SizePicker } from './SizePicker';
@@ -33,6 +41,7 @@ export function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [size, setSize] = useState<PageSize>(initialSettings.size);
   const [name, setName] = useState<string>(initialSettings.name);
+  const [look, setLook] = useState<Look>(initialSettings.look);
 
   useLayoutEffect(() => {
     applyLang(lang);
@@ -49,6 +58,11 @@ export function App() {
     const capped = capName(next);
     saveSettings({ name: capped });
     setName(capped);
+  };
+
+  const changeLook = (next: Look) => {
+    saveSettings({ look: next });
+    setLook(next);
   };
 
   const changeSize = (next: PageSize) => {
@@ -116,8 +130,9 @@ export function App() {
         <ClearButton onClear={clearNote} />
       </div>
       <SizePicker size={size} onChange={changeSize} />
+      <LookPicker look={look} onChange={changeLook} />
       <NameField name={name} onChange={changeName} />
-      <Preview size={size} lang={lang} name={name} />
+      <Preview size={size} lang={lang} name={name} look={look} />
       <p className="privacy">{t('app.privacy')}</p>
     </>
   );

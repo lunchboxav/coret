@@ -372,3 +372,196 @@ test.describe('footer: page numbers and name', () => {
     }
   }
 });
+
+const LOOKS = [
+  { key: 'kertas', background: [251, 250, 247] },
+  { key: 'gelap', background: [25, 26, 23] },
+  { key: 'hijau', background: [15, 92, 58] },
+] as const;
+type LookKey = (typeof LOOKS)[number]['key'];
+
+const lookButton = (page: Page, key: LookKey, strings: Record<string, string> = id) =>
+  page.getByRole('button', { name: strings[`look.${key}`], exact: true });
+
+/** The background colour at the top-left corner of each preview page. */
+const backgrounds = (page: Page) =>
+  canvases(page).evaluateAll((cs) =>
+    cs.map((c) => {
+      const d = (c as HTMLCanvasElement).getContext('2d')!.getImageData(2, 2, 1, 1).data;
+      return [d[0], d[1], d[2]];
+    }),
+  );
+
+const labels = (page: Page) =>
+  canvases(page).evaluateAll((cs) => cs.map((c) => c.getAttribute('aria-label') ?? ''));
+
+const storedLook = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('coret:settings') ?? '{}').look);
+
+/** Picks a look and waits until every preview page and its export show it. */
+async function pickLook(page: Page, key: LookKey, strings: Record<string, string> = id) {
+  await lookButton(page, key, strings).click();
+  const bg = LOOKS.find((l) => l.key === key)!.background;
+  await expect
+    .poll(async () => {
+      const looks = await canvases(page).evaluateAll((cs) =>
+        cs.map((c) => (c as HTMLElement).dataset.look),
+      );
+      return looks.length > 0 && looks.every((l) => l === key);
+    })
+    .toBe(true);
+  await expect
+    .poll(async () => (await backgrounds(page)).every((b) => b.join() === bg.join()))
+    .toBe(true);
+  await ready(page);
+}
+
+test.describe('looks', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+  });
+
+  test('offers the three looks in the UI language, with Kertas selected on a first visit', async ({
+    page,
+  }) => {
+    const group = page.getByRole('group', { name: id['look.label'] });
+    await expect(group.getByRole('button')).toHaveText([
+      id['look.kertas'],
+      id['look.gelap'],
+      id['look.hijau'],
+    ]);
+    await expect(lookButton(page, 'kertas')).toHaveAttribute('aria-pressed', 'true');
+    await fill(page, 'Halo');
+    expect(await backgrounds(page)).toEqual([[251, 250, 247]]);
+
+    await page.getByRole('button', { name: id['lang.en.name'] }).click();
+    const enGroup = page.getByRole('group', { name: en['look.label'] });
+    await expect(enGroup.getByRole('button')).toHaveText([
+      en['look.kertas'],
+      en['look.gelap'],
+      en['look.hijau'],
+    ]);
+  });
+
+  for (const look of LOOKS) {
+    test(`${look.key}: every page changes at once and the exports match, at every size`, async ({
+      page,
+    }) => {
+      await fillWithPages(page, 3);
+      for (const size of SIZES) {
+        await page.getByRole('button', { name: id[size] }).click();
+        await ready(page);
+        const before = await labels(page);
+        const countBefore = before.length;
+        const sizesBefore = await fontSizes(page);
+        expect(countBefore).toBeGreaterThan(1);
+        await pickLook(page, look.key);
+        // Changing the look keeps the page count and every page break.
+        expect(await labels(page)).toEqual(before);
+        expect(await backgrounds(page)).toEqual(
+          Array.from({ length: countBefore }, () => [...look.background]),
+        );
+        expect(await fontSizes(page)).toEqual(sizesBefore);
+        expect(await exportsMatchPreview(page)).toEqual(
+          Array.from({ length: countBefore }, () => true),
+        );
+        await pickLook(page, 'kertas');
+      }
+    });
+  }
+
+  test('the chosen look survives a reload and clearing the draft', async ({ page }) => {
+    await fill(page, 'Halo');
+    await pickLook(page, 'gelap');
+    expect(await storedLook(page)).toBe('gelap');
+    await page.reload();
+    await expect(lookButton(page, 'gelap')).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => (await backgrounds(page))[0]?.join()).toBe('25,26,23');
+
+    await page.getByRole('button', { name: id['note.clear'] }).click();
+    await expect(lookButton(page, 'gelap')).toHaveAttribute('aria-pressed', 'true');
+    expect(await storedLook(page)).toBe('gelap');
+    await page.reload();
+    await expect(lookButton(page, 'gelap')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('an unknown saved look falls back to Kertas', async ({ page }) => {
+    await page.evaluate(() =>
+      localStorage.setItem('coret:settings', JSON.stringify({ v: 1, look: 'merah' })),
+    );
+    await page.reload();
+    await expect(lookButton(page, 'kertas')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('the look changes only the preview and images, not the app screen', async ({ page }) => {
+    const appColours = () =>
+      page.evaluate(() => ({
+        body: getComputedStyle(document.body).backgroundColor,
+        note: getComputedStyle(document.querySelector('textarea#note')!).backgroundColor,
+        button: getComputedStyle(document.querySelector('.size-option')!).backgroundColor,
+      }));
+    await fill(page, 'Halo');
+    const before = await appColours();
+    await pickLook(page, 'hijau');
+    expect(await appColours()).toEqual(before);
+  });
+});
+
+test.describe('preview layout', () => {
+  const box = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!;
+
+  async function reachable(page: Page) {
+    const width = page.viewportSize()!.width;
+    for (const control of [
+      page.getByRole('group', { name: id['size.label'] }).getByRole('button').first(),
+      lookButton(page, 'hijau'),
+      nameField(page),
+      page.locator('.share-bar button').first(),
+      page.locator('.copy-alt-button').first(),
+    ]) {
+      await expect(control).toBeVisible();
+      const b = (await control.boundingBox())!;
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width).toBeLessThanOrEqual(width);
+    }
+    // The copy button sits inside its page's block.
+    const inPage = await page
+      .locator('.preview-pages > li')
+      .first()
+      .locator('.copy-alt-button')
+      .count();
+    expect(inPage).toBe(1);
+  }
+
+  const noSidewaysScroll = (page: Page) =>
+    page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <= document.documentElement.clientWidth &&
+        document.body.scrollWidth <= document.documentElement.clientWidth,
+    );
+
+  test('at 1280 px the preview sits beside the text field', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await fillWithPages(page, 3);
+    const noteBox = await box(page, 'textarea#note');
+    const previewBox = await box(page, 'section.preview');
+    expect(previewBox.x).toBeGreaterThanOrEqual(noteBox.x + noteBox.width);
+    expect(previewBox.y).toBeLessThan(noteBox.y + noteBox.height);
+    expect(previewBox.x + previewBox.width).toBeLessThanOrEqual(1280);
+    expect(await noSidewaysScroll(page)).toBe(true);
+    await reachable(page);
+  });
+
+  test('at 360 px the preview sits directly under the text field', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/');
+    await fillWithPages(page, 3);
+    const noteBox = await box(page, 'textarea#note');
+    const previewBox = await box(page, 'section.preview');
+    expect(previewBox.y).toBeGreaterThanOrEqual(noteBox.y + noteBox.height);
+    expect(Math.abs(previewBox.x - noteBox.x)).toBeLessThanOrEqual(1);
+    expect(await noSidewaysScroll(page)).toBe(true);
+    await reachable(page);
+  });
+});

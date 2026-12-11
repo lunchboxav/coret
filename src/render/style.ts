@@ -1,10 +1,8 @@
 // The look of every page: a plain note, generic on purpose. No ruled lines, no
-// coloured header, no icons and no page numbers, so it copies no notes app.
+// coloured header and no icons, so it copies no notes app. The colours of each
+// look live in looks.ts; the footer (mark, page number and name) is drawn there too.
 
 export const FONT_FAMILY = 'CoretInter';
-export const BACKGROUND = '#fbfaf7';
-export const TEXT_COLOR = '#2b2b2b';
-export const MARK_COLOR = '#8f8b82';
 export const MARK_FONT_SIZE = 26;
 
 export function textFont(fontSize: number): string {

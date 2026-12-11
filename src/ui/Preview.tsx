@@ -1,5 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Lang, PageSize } from '../anon/settings';
+import type { Lang, Look, PageSize } from '../anon/settings';
 import { t } from '../i18n';
 import type { Page } from '../layout/layout';
 import { fitText } from '../layout/fit';
@@ -21,6 +21,7 @@ interface Props {
   size: PageSize;
   lang: Lang;
   name: string;
+  look: Look;
 }
 
 interface LayoutResult {
@@ -35,12 +36,13 @@ interface Exported {
   lang: Lang;
   attempt: number;
   name: string;
+  look: Look;
   /** The PNGs and their object URLs, in page order, or null when making them failed. */
   images: { blobs: Blob[]; urls: string[] } | null;
 }
 
 /** Follows the note field and shows every page, drawn at full size and shrunk with CSS. */
-export function Preview({ size, lang, name }: Props) {
+export function Preview({ size, lang, name, look }: Props) {
   const [text, setText] = useState(noteValue);
   // Pages and the size they were laid out for change together, so a page is never drawn at a size it wasn't split for.
   const [result, setResult] = useState<LayoutResult>({
@@ -101,27 +103,29 @@ export function Preview({ size, lang, name }: Props) {
       undefined,
       result.typography,
       name,
+      look,
     ).then(
       (blobs) => {
         if (cancelled || !blobs) return;
         urls = blobs.map((blob) => URL.createObjectURL(blob));
-        setExported({ from: result, lang, name, attempt, images: { blobs, urls } });
+        setExported({ from: result, lang, name, look, attempt, images: { blobs, urls } });
       },
       () => {
-        if (!cancelled) setExported({ from: result, lang, name, attempt, images: null });
+        if (!cancelled) setExported({ from: result, lang, name, look, attempt, images: null });
       },
     );
     return () => {
       cancelled = true;
       urls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [result, lang, name, attempt]);
+  }, [result, lang, name, look, attempt]);
 
   const current =
     exported &&
     exported.from === result &&
     exported.lang === lang &&
     exported.name === name &&
+    exported.look === look &&
     exported.attempt === attempt
       ? exported
       : null;
@@ -150,6 +154,7 @@ export function Preview({ size, lang, name }: Props) {
                 typography={result.typography}
                 pageCount={pages.length}
                 name={name}
+                look={look}
               />
               <CopyAltButton
                 key={`${lang}:${page.text}`}
@@ -171,6 +176,7 @@ interface PageProps {
   typography: Typography;
   pageCount: number;
   name: string;
+  look: Look;
 }
 
 const PageCanvas = memo(function PageCanvas({
@@ -180,14 +186,15 @@ const PageCanvas = memo(function PageCanvas({
   typography,
   pageCount,
   name,
+  look,
 }: PageProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { width, height } = PAGE_METRICS[size];
 
   useLayoutEffect(() => {
     const ctx = ref.current?.getContext('2d');
-    if (ctx) drawPage(ctx, page, size, lang, typography, { pageCount, name });
-  }, [page, size, lang, typography, pageCount, name]);
+    if (ctx) drawPage(ctx, page, size, lang, typography, { pageCount, name }, look);
+  }, [page, size, lang, typography, pageCount, name, look]);
 
   return (
     <canvas
@@ -200,6 +207,7 @@ const PageCanvas = memo(function PageCanvas({
       data-index={page.index}
       data-font-size={typography.fontSize}
       data-page-number={pageCount > 1 ? `${page.index + 1}/${pageCount}` : undefined}
+      data-look={look}
     />
   );
 });
