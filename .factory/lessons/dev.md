@@ -57,3 +57,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-10-dev-13.md
 - rule: Never write a test assertion behind a condition that skips exactly the case where the behaviour can fail. For a size floor or limit, assert the requirement (it fits, no overlap) in every case, including at the limit.
 - why: In M1-T13a, `footer.test.ts` checked the footer width only when the size was above the 20 px floor. A name of 30 wide emoji hit the floor, overflowed, and QA caught it on #39.
+
+## L-2026-12-11-01
+- role: dev
+- scope: local
+- trigger: self
+- evidence: runs/2026-12-11-dev-1.md
+- rule: When a test loops over page sizes, don't assume a note that has N pages at one size still has N pages at another. Record the page count and breaks before the change under test, and compare against that.
+- why: In M1-T13b, a note with 3 pages at 4:5 had 4 pages at another size, so the look test's fixed "3 pages" assertion failed even though the look kept the breaks.
