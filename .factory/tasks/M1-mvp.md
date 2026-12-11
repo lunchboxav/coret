@@ -270,6 +270,12 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
   - Files: `scripts/perf.mjs`, `package.json` (scripts and the `lighthouse` dev dependency), `e2e/first-input.spec.ts`, plus `index.html` or `vite.config.ts` only if the score needs fixes.
   - Test command: `npm run perf && npm run check`
   - Risks: Lighthouse scores vary by a few points between runs. Run it three times and use the median, and put all three scores in the pull request. Lighthouse needs Chrome's system libraries on the box, which `npx playwright install --with-deps chromium` provides.
+  - Fix after QA FAIL (runs/2026-12-11-qa-3.md): `npm run perf` must never measure a page that isn't Coret's build.
+    1. In `scripts/perf.mjs`, `waitForServer()` fails if `vite preview` has exited, checking both before and after each fetch. It accepts a response only if the HTML is Coret's: `<textarea id="note"` is present, and the title Vite built into `dist/index.html` matches. Read the expected marker from `dist/index.html` so it can't drift.
+    2. Before Lighthouse starts, check once more that `vite preview` is still running. If it has exited, print why (for example "Port 4174 is already in use") and exit 1.
+    3. The port comes from `PERF_PORT` (default 4174) so two runs on the shared box can use different ports. Print the port that was used.
+    4. No new test file. In the PR, paste QA's repro (another server on the port, then `npm run perf` exits 1 with a clear message) and a normal run with three scores.
+    - Test command: `npm run perf && npm run check`, plus the QA repro above.
 
 ## M1-T11: Real-phone check
 - Serves: R3, R11, R13, R18, R19, R25
