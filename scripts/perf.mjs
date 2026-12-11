@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
-const PORT = 4174;
+const PORT = Number(process.env.PERF_PORT || 4174);
 const URL = `http://localhost:${PORT}/`;
 const RUNS = 3;
 const MIN_SCORE = 90;
@@ -42,25 +42,43 @@ const stopServer = () => {
 };
 process.on('exit', stopServer);
 
+// Only Coret's own build may be measured: the page must have the note field and
+// the title Vite built into dist/index.html. Both are read from the build so
+// they can't drift from it.
 const builtPage = readFileSync('dist/index.html', 'utf8');
+const titleOf = (html) => html.match(/<title[^>]*>([^<]*)<\/title>/)?.[1].trim();
+const hasNoteField = (html) => /<textarea\s[^>]*\bid="note"/.test(html);
+const builtTitle = titleOf(builtPage);
+if (!builtTitle || !hasNoteField(builtPage)) {
+  throw new Error('dist/index.html has no title or no textarea#note to check the server against');
+}
+const isCoret = (html) => hasNoteField(html) && titleOf(html) === builtTitle;
+
+function failIfServerExited() {
+  if (server.exitCode !== null || server.signalCode !== null) {
+    throw new Error(
+      `vite preview exited before Lighthouse could run (is port ${PORT} already in use? ` +
+        'Set PERF_PORT to use another port). No scores were measured.',
+    );
+  }
+}
 
 async function waitForServer() {
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
-    if (server.exitCode !== null) {
-      throw new Error(`vite preview exited before it was ready (is port ${PORT} already in use?)`);
-    }
+    failIfServerExited();
     if (serverListening) {
+      let html = null;
       try {
         const res = await fetch(URL);
-        if (res.ok) {
-          // Make sure the page answering is this build, not another server on the port.
-          if ((await res.text()) === builtPage) return;
-          throw new Error(`${URL} is not serving this build's dist/index.html`);
-        }
-      } catch (err) {
-        if (err instanceof Error && err.message.includes('dist/index.html')) throw err;
+        if (res.ok) html = await res.text();
+      } catch {
         // Not up yet.
+      }
+      failIfServerExited();
+      if (html !== null) {
+        if (isCoret(html)) return;
+        throw new Error(`${URL} is not serving Coret's build. No scores were measured.`);
       }
     }
     await new Promise((r) => setTimeout(r, 250));
@@ -74,6 +92,8 @@ let exitCode = 1;
 const out = mkdtempSync(join(tmpdir(), 'coret-perf-'));
 try {
   await waitForServer();
+  failIfServerExited();
+  console.log(`Measuring ${URL} (PERF_PORT=${PORT})`);
   const chromePath = process.env.CHROME_PATH || chromium.executablePath();
   const scores = [];
   const metrics = [];
