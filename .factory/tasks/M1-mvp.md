@@ -238,6 +238,13 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
     3. The footer width depends on the device's emoji font. With no minimum size, the footer always fits, however wide the emoji are. Very wide names come out small (about 17 to 19 px for 30 basketballs), which is acceptable for this rare case. T11 checks it on the real iPhone.
     4. The Kertas mark colour change is visible to anyone comparing with today's images. It's needed for 4.5:1.
     5. PR B touches `drawPage` again after PR A. Build B on `main` once A merges, never stacked on A's branch (Dev's lesson from #19/#23).
+  - Follow-up fix, mobile spacing (Tech Lead, 2026-12-11). Didit found that on mobile the control rows are stacked with no space between them, and asked for a fix on PR #61 before the merge.
+    - Cause: on PR #61 at `1299ed3`, the controls (clear button, size picker, look picker, name field, preview) are children of `#app`, which is a plain block. `.page`'s `gap: 12px` spaces only `.page`'s own children. At 960 px and wider, `#app` uses `display: contents`, so the controls join `.page`'s grid and get its 12 px row gap. Measured gaps between the control rows: 0 px at 360 px and 959 px, and 12 px at 1280 px.
+    - Approach: in `src/ui/app.css`, below 960 px, make `#app` a column flex container with `gap: 12px`, the same spacing the desktop layout already has: `@media (max-width: 959.98px) { #app { display: flex; flex-direction: column; gap: 12px; } }`. This puts 12 px between the clear button, size picker, look picker, name field, preview (whose first row is the download or share button) and the privacy note. Keep the existing `@media (min-width: 960px) { #app { display: contents; } }` rule as it is, so the desktop layout doesn't change. Change no markup, colours or looks.
+    - Done when: at 360 px and 959 px, each gap between the bottom of one control row and the top of the next (clear button, size picker, look picker, name field, preview) is 12 px, give or take 1 px, and there's no sideways scroll at 360 px. At 1280 px and 960 px, the two-column layout and its 12 px gaps are the same as on `1299ed3`. Every existing check still passes.
+    - Files: `src/ui/app.css`, and `e2e/design.spec.ts` (new spacing checks at 360 px and 959 px that measure the gaps between those rows, plus a check at 1280 px that the gaps are still 12 px).
+    - Test command: `npm run check`
+    - Risks: a `#app { display: flex }` rule outside the media query would override `display: contents` and break the desktop grid, so keep it inside `max-width: 959.98px`. Attach 360 px and 1280 px screenshots to PR #61 for Didit to compare.
 
 ## M1-T9: Privacy check
 - Serves: R20, R21
