@@ -10,6 +10,33 @@ const sample = readFileSync(
 
 const squash = (s: string) => s.replace(/\s+/g, ' ').trim();
 
+/** Ink in the bottom band of the first preview page. */
+async function bandInk(page: Page) {
+  return page
+    .locator('canvas.page-canvas')
+    .first()
+    .evaluate((el) => {
+      const canvas = el as HTMLCanvasElement;
+      const ctx = canvas.getContext('2d')!;
+      const band = ctx.getImageData(0, canvas.height - 112, canvas.width, 112).data;
+      const bg = [band[0], band[1], band[2]];
+      let leftmost = canvas.width;
+      let rightmost = -1;
+      let leftHalf = false;
+      let middle = false;
+      for (let i = 0; i < band.length; i += 4) {
+        const differs = Math.abs(band[i] - bg[0]) + Math.abs(band[i + 1] - bg[1]) > 30;
+        if (!differs) continue;
+        const x = (i / 4) % canvas.width;
+        leftmost = Math.min(leftmost, x);
+        rightmost = Math.max(rightmost, x);
+        if (x < canvas.width / 2) leftHalf = true;
+        if (x > canvas.width * 0.3 && x < canvas.width * 0.55) middle = true;
+      }
+      return { leftmost, rightmost, leftHalf, middle };
+    });
+}
+
 async function pageCount(page: Page) {
   const preview = page.locator('section.preview');
   await expect(preview).toHaveAttribute('data-page-count', /[1-9]/);
@@ -83,34 +110,33 @@ test.describe('page preview', () => {
     await expect(sizeButton(page, 'size.4:5.name')).toHaveAttribute('aria-pressed', 'false');
   });
 
-  test('draws ink near the bottom-right corner (the mark) and nowhere in the rest of the band', async ({
+  test('draws the mark near the bottom-right corner, and on a one-page note nothing else in the band', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.locator('textarea#note').fill('Halo');
+    await pageCount(page);
+    await expect(page.locator('canvas.page-canvas')).toHaveCount(1);
+    const ink = await bandInk(page);
+    expect(ink.rightmost).toBeGreaterThan(540);
+    expect(ink.rightmost).toBeLessThan(1080);
+    expect(ink.leftHalf).toBe(false);
+  });
+
+  // M1-T13a: a multi-page note also shows its page number on the left of the band (P5).
+  test('draws the mark on the right and the page number on the left of the band on a multi-page note', async ({
     page,
   }) => {
     await page.goto('/');
     await page.locator('textarea#note').fill(sample);
-    await pageCount(page);
-    const ink = await page
-      .locator('canvas.page-canvas')
-      .first()
-      .evaluate((el) => {
-        const canvas = el as HTMLCanvasElement;
-        const ctx = canvas.getContext('2d')!;
-        const band = ctx.getImageData(0, canvas.height - 112, canvas.width, 112).data;
-        const bg = [band[0], band[1], band[2]];
-        let markLeft = canvas.width;
-        let inkOutsideMark = false;
-        for (let i = 0; i < band.length; i += 4) {
-          const differs = Math.abs(band[i] - bg[0]) + Math.abs(band[i + 1] - bg[1]) > 30;
-          if (!differs) continue;
-          const x = (i / 4) % canvas.width;
-          markLeft = Math.min(markLeft, x);
-          if (x < canvas.width / 2) inkOutsideMark = true;
-        }
-        return { markLeft, inkOutsideMark };
-      });
-    expect(ink.markLeft).toBeLessThan(1080);
-    expect(ink.markLeft).toBeGreaterThan(540);
-    expect(ink.inkOutsideMark).toBe(false);
+    const count = await pageCount(page);
+    expect(count).toBeGreaterThan(1);
+    const ink = await bandInk(page);
+    expect(ink.rightmost).toBeGreaterThan(540);
+    expect(ink.leftHalf).toBe(true);
+    expect(ink.leftmost).toBeGreaterThanOrEqual(96);
+    // Nothing between the page number and the mark: the middle of the band stays empty.
+    expect(ink.middle).toBe(false);
   });
 
   test.describe('at 360 px wide', () => {

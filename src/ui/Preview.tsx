@@ -1,9 +1,10 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Lang, PageSize } from '../anon/settings';
 import { t } from '../i18n';
-import { layout, type Page } from '../layout/layout';
+import type { Page } from '../layout/layout';
+import { fitText } from '../layout/fit';
 import { PAGE_METRICS } from '../layout/metrics';
-import { drawPage } from '../render/drawPage';
+import { drawPage, type Typography } from '../render/drawPage';
 import { exportPages } from '../render/exportPng';
 import { fontsReady, measureText } from '../render/fonts';
 import { CopyAltButton } from './CopyAltButton';
@@ -19,11 +20,13 @@ function noteValue(): string {
 interface Props {
   size: PageSize;
   lang: Lang;
+  name: string;
 }
 
 interface LayoutResult {
   pages: Page[];
   size: PageSize;
+  typography: Typography;
 }
 
 /** The images made for one layout, language and attempt. */
@@ -31,15 +34,20 @@ interface Exported {
   from: LayoutResult;
   lang: Lang;
   attempt: number;
+  name: string;
   /** The PNGs and their object URLs, in page order, or null when making them failed. */
   images: { blobs: Blob[]; urls: string[] } | null;
 }
 
 /** Follows the note field and shows every page, drawn at full size and shrunk with CSS. */
-export function Preview({ size, lang }: Props) {
+export function Preview({ size, lang, name }: Props) {
   const [text, setText] = useState(noteValue);
   // Pages and the size they were laid out for change together, so a page is never drawn at a size it wasn't split for.
-  const [result, setResult] = useState<LayoutResult>({ pages: [], size });
+  const [result, setResult] = useState<LayoutResult>({
+    pages: [],
+    size,
+    typography: { fontSize: 44, lineHeight: 66 },
+  });
   const { pages } = result;
   const [attempt, setAttempt] = useState(0);
   const [exported, setExported] = useState<Exported | null>(null);
@@ -65,7 +73,14 @@ export function Preview({ size, lang }: Props) {
     let cancelled = false;
     // Layout waits for the font, or line breaks would use the fallback's widths.
     void fontsReady(text).then(() => {
-      if (!cancelled) setResult({ pages: layout(text, size, measureText), size });
+      if (!cancelled) {
+        const fit = fitText(text, size, measureText);
+        setResult({
+          pages: fit.pages,
+          size,
+          typography: { fontSize: fit.fontSize, lineHeight: fit.lineHeight },
+        });
+      }
     });
     return () => {
       cancelled = true;
@@ -78,24 +93,36 @@ export function Preview({ size, lang }: Props) {
     if (result.pages.length === 0) return;
     let cancelled = false;
     let urls: string[] = [];
-    exportPages(result.pages, result.size, lang, () => cancelled).then(
+    exportPages(
+      result.pages,
+      result.size,
+      lang,
+      () => cancelled,
+      undefined,
+      result.typography,
+      name,
+    ).then(
       (blobs) => {
         if (cancelled || !blobs) return;
         urls = blobs.map((blob) => URL.createObjectURL(blob));
-        setExported({ from: result, lang, attempt, images: { blobs, urls } });
+        setExported({ from: result, lang, name, attempt, images: { blobs, urls } });
       },
       () => {
-        if (!cancelled) setExported({ from: result, lang, attempt, images: null });
+        if (!cancelled) setExported({ from: result, lang, name, attempt, images: null });
       },
     );
     return () => {
       cancelled = true;
       urls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [result, lang, attempt]);
+  }, [result, lang, name, attempt]);
 
   const current =
-    exported && exported.from === result && exported.lang === lang && exported.attempt === attempt
+    exported &&
+    exported.from === result &&
+    exported.lang === lang &&
+    exported.name === name &&
+    exported.attempt === attempt
       ? exported
       : null;
   const exportState =
@@ -116,7 +143,14 @@ export function Preview({ size, lang }: Props) {
         <ol className={`preview-pages preview-${result.size.replace(':', '-')}`}>
           {pages.map((page) => (
             <li key={page.index} data-export-url={current?.images?.urls[page.index]}>
-              <PageCanvas page={page} size={result.size} lang={lang} />
+              <PageCanvas
+                page={page}
+                size={result.size}
+                lang={lang}
+                typography={result.typography}
+                pageCount={pages.length}
+                name={name}
+              />
               <CopyAltButton
                 key={`${lang}:${page.text}`}
                 text={page.text}
@@ -134,16 +168,26 @@ interface PageProps {
   page: Page;
   size: PageSize;
   lang: Lang;
+  typography: Typography;
+  pageCount: number;
+  name: string;
 }
 
-const PageCanvas = memo(function PageCanvas({ page, size, lang }: PageProps) {
+const PageCanvas = memo(function PageCanvas({
+  page,
+  size,
+  lang,
+  typography,
+  pageCount,
+  name,
+}: PageProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { width, height } = PAGE_METRICS[size];
 
   useLayoutEffect(() => {
     const ctx = ref.current?.getContext('2d');
-    if (ctx) drawPage(ctx, page, size, lang);
-  }, [page, size, lang]);
+    if (ctx) drawPage(ctx, page, size, lang, typography, { pageCount, name });
+  }, [page, size, lang, typography, pageCount, name]);
 
   return (
     <canvas
@@ -154,6 +198,8 @@ const PageCanvas = memo(function PageCanvas({ page, size, lang }: PageProps) {
       role="img"
       aria-label={page.text}
       data-index={page.index}
+      data-font-size={typography.fontSize}
+      data-page-number={pageCount > 1 ? `${page.index + 1}/${pageCount}` : undefined}
     />
   );
 });

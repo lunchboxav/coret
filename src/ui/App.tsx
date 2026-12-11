@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { clearDraft, loadDraft, saveDraft } from '../anon/draft';
-import { loadSettings, saveSettings, type Lang, type PageSize } from '../anon/settings';
+import { capName, loadSettings, saveSettings, type Lang, type PageSize } from '../anon/settings';
 import { setLocale, t } from '../i18n';
 import { ClearButton } from './ClearButton';
 import { LangToggle } from './LangToggle';
+import { NameField } from './NameField';
 import { Preview } from './Preview';
 import { SizePicker } from './SizePicker';
 import { applyStaticStrings } from './staticStrings';
@@ -31,6 +32,7 @@ applyLang(initialLang);
 export function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [size, setSize] = useState<PageSize>(initialSettings.size);
+  const [name, setName] = useState<string>(initialSettings.name);
 
   useLayoutEffect(() => {
     applyLang(lang);
@@ -41,6 +43,12 @@ export function App() {
     // t() must see the new language before React re-renders the labels.
     setLocale(next);
     setLang(next);
+  };
+
+  const changeName = (next: string) => {
+    const capped = capName(next);
+    saveSettings({ name: capped });
+    setName(capped);
   };
 
   const changeSize = (next: PageSize) => {
@@ -108,7 +116,8 @@ export function App() {
         <ClearButton onClear={clearNote} />
       </div>
       <SizePicker size={size} onChange={changeSize} />
-      <Preview size={size} lang={lang} />
+      <NameField name={name} onChange={changeName} />
+      <Preview size={size} lang={lang} name={name} />
       <p className="privacy">{t('app.privacy')}</p>
     </>
   );

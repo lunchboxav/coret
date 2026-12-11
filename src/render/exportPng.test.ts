@@ -29,6 +29,7 @@ function fakeFactory(opts: { failAt?: number[]; noContext?: boolean } = {}) {
       textAlign: 'start',
       textBaseline: 'alphabetic',
       fillRect() {},
+      measureText: (text: string) => ({ width: text.length * 20 }) as TextMetrics,
       fillText(text: string) {
         drawn.push(text);
       },

@@ -290,3 +290,26 @@ body {
   color: #5c5c5c;
   font-size: 0.85rem;
 }
+
+.name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.name-field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.name-input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #d9d6cf;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.name-input:focus-visible {
+  outline: 2px solid #3d6df2;
+  outline-offset: 1px;
+}

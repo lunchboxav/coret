@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { defaultSettings, loadSettings, saveSettings, SETTINGS_KEY } from './settings';
+import { capName, defaultSettings, loadSettings, saveSettings, SETTINGS_KEY } from './settings';
 
 class MemoryStorage implements Storage {
   private data = new Map<string, string>();
@@ -31,15 +31,20 @@ describe('settings', () => {
   });
 
   it('round-trips a saved language', () => {
-    saveSettings({ lang: 'en' }, store);
-    expect(loadSettings(store)).toEqual({ v: 1, size: '4:5', lang: 'en' });
-    expect(JSON.parse(store.getItem(SETTINGS_KEY)!)).toEqual({ v: 1, size: '4:5', lang: 'en' });
+    saveSettings({ lang: 'en', name: '' }, store);
+    expect(loadSettings(store)).toEqual({ v: 1, size: '4:5', lang: 'en', name: '' });
+    expect(JSON.parse(store.getItem(SETTINGS_KEY)!)).toEqual({
+      v: 1,
+      size: '4:5',
+      lang: 'en',
+      name: '',
+    });
   });
 
   it('keeps other settings when one changes', () => {
     saveSettings({ size: '1:1' }, store);
-    saveSettings({ lang: 'en' }, store);
-    expect(loadSettings(store)).toEqual({ v: 1, size: '1:1', lang: 'en' });
+    saveSettings({ lang: 'en', name: '' }, store);
+    expect(loadSettings(store)).toEqual({ v: 1, size: '1:1', lang: 'en', name: '' });
   });
 
   it('defaults to Bahasa Indonesia when nothing is saved', () => {
@@ -53,7 +58,7 @@ describe('settings', () => {
   });
 
   it('falls back on an unknown version', () => {
-    store.setItem(SETTINGS_KEY, JSON.stringify({ v: 2, size: '4:5', lang: 'en' }));
+    store.setItem(SETTINGS_KEY, JSON.stringify({ v: 2, size: '4:5', lang: 'en', name: '' }));
     expect(loadSettings(store)).toEqual(defaultSettings());
   });
 
@@ -76,7 +81,39 @@ describe('settings', () => {
     throwing.getItem = () => {
       throw new Error('SecurityError');
     };
-    expect(() => saveSettings({ lang: 'en' }, throwing)).not.toThrow();
+    expect(() => saveSettings({ lang: 'en', name: '' }, throwing)).not.toThrow();
     expect(loadSettings(throwing)).toEqual(defaultSettings());
+  });
+});
+
+describe('name setting', () => {
+  let store: MemoryStorage;
+  beforeEach(() => {
+    store = new MemoryStorage();
+  });
+
+  it('defaults to an empty name, also for settings saved before names existed', () => {
+    expect(loadSettings(store).name).toBe('');
+    store.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, size: '1:1', lang: 'en' }));
+    expect(loadSettings(store)).toEqual({ v: 1, size: '1:1', lang: 'en', name: '' });
+  });
+
+  it('saves the name exactly as typed and keeps the other settings', () => {
+    saveSettings({ lang: 'en' }, store);
+    saveSettings({ name: 'Didit 🏀' }, store);
+    expect(loadSettings(store)).toEqual({ v: 1, size: '4:5', lang: 'en', name: 'Didit 🏀' });
+  });
+
+  it('caps the name at 30 graphemes, counting an emoji as one', () => {
+    const family = '👨‍👩‍👧‍👦';
+    expect(capName(family.repeat(31))).toBe(family.repeat(30));
+    expect(capName('a'.repeat(35))).toBe('a'.repeat(30));
+    saveSettings({ name: '🏀'.repeat(40) }, store);
+    expect(loadSettings(store).name).toBe('🏀'.repeat(30));
+  });
+
+  it('falls back to an empty name when the saved name is not text', () => {
+    store.setItem(SETTINGS_KEY, JSON.stringify({ v: 1, size: '4:5', lang: 'id', name: 7 }));
+    expect(loadSettings(store).name).toBe('');
   });
 });

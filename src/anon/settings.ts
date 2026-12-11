@@ -8,6 +8,19 @@ export interface Settings {
   v: 1;
   size: PageSize;
   lang: Lang;
+  /** The name or handle shown in the footer, exactly as typed (M1-T13a). */
+  name: string;
+}
+
+/** Most user-perceived characters a name may have (P2). */
+export const NAME_MAX = 30;
+
+const nameSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+/** Cuts a name to NAME_MAX graphemes, so emoji and joined characters stay whole. */
+export function capName(name: string): string {
+  const parts = Array.from(nameSegmenter.segment(name), (s) => s.segment);
+  return parts.length <= NAME_MAX ? name : parts.slice(0, NAME_MAX).join('');
 }
 
 export const SETTINGS_KEY = 'coret:settings';
@@ -16,7 +29,7 @@ const LANGS: readonly Lang[] = ['id', 'en'];
 const SIZES: readonly PageSize[] = ['4:5', '1:1', '9:16'];
 
 export function defaultSettings(): Settings {
-  return { v: 1, size: '4:5', lang: 'id' };
+  return { v: 1, size: '4:5', lang: 'id', name: '' };
 }
 
 function storage(): Storage | null {
@@ -35,12 +48,13 @@ export function loadSettings(store: Storage | null = storage()): Settings {
     if (!raw) return fallback;
     const data: unknown = JSON.parse(raw);
     if (typeof data !== 'object' || data === null) return fallback;
-    const { v, size, lang } = data as Record<string, unknown>;
+    const { v, size, lang, name } = data as Record<string, unknown>;
     if (v !== 1) return fallback;
     return {
       v: 1,
       size: SIZES.includes(size as PageSize) ? (size as PageSize) : fallback.size,
       lang: LANGS.includes(lang as Lang) ? (lang as Lang) : fallback.lang,
+      name: typeof name === 'string' ? capName(name) : fallback.name,
     };
   } catch {
     return fallback;
@@ -53,6 +67,7 @@ export function saveSettings(
   store: Storage | null = storage(),
 ): Settings {
   const next: Settings = { ...loadSettings(store), ...change, v: 1 };
+  next.name = capName(next.name);
   try {
     store?.setItem(SETTINGS_KEY, JSON.stringify(next));
   } catch {
