@@ -73,3 +73,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-11-dev-2.md
 - rule: When an existing e2e test fails on a timeout while waiting for `data-export="ready"`, rerun it on the unchanged base commit before blaming the change, and record both results. Don't raise the timeout or edit the test inside an unrelated task.
 - why: In the M1-T13b spacing fix, the `gelap` and `hijau` look tests timed out in full `npm run check` runs. They take 20 to 29 s when they pass and failed the same way on the unchanged `1299ed3`, so the failure was a slow test near its 30 s limit.
+
+## L-2026-12-11-03
+- role: dev
+- scope: local
+- trigger: self
+- evidence: runs/2026-12-11-dev-3.md
+- rule: Start the full `npm run perf && npm run check` detached (`setsid nohup ... > log 2>&1 &`, ending with `echo exit=$?`) and read the log, rather than running it in the foreground of a shell call. After any cut-off run, kill leftover `vite preview` processes before rerunning.
+- why: In M1-T10, two foreground runs of the 3 to 4 minute check were aborted when my session was interrupted, losing the result and leaving a preview server on port 4173.
