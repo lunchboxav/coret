@@ -565,3 +565,61 @@ test.describe('preview layout', () => {
     await reachable(page);
   });
 });
+
+test.describe('control row spacing', () => {
+  const box = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!;
+
+  // Gaps between the bottom of one row and the top of the next, in DOM order.
+  async function gaps(page: Page, selectors: string[]) {
+    const boxes: { y: number; height: number }[] = [];
+    for (const s of selectors) boxes.push(await box(page, s));
+    return boxes.slice(1).map((b, i) => b.y - (boxes[i].y + boxes[i].height));
+  }
+
+  const mobileRows = ['.note-actions', '.size-picker', '.look-picker', '.name-field', '.preview'];
+
+  for (const width of [360, 959]) {
+    test(`at ${width} px the control rows have 12 px between them`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await fillWithPages(page, 3);
+      await expect(page.locator('.share-bar button').first()).toBeVisible();
+      const measured = await gaps(page, mobileRows);
+      expect(measured).toHaveLength(4);
+      for (const g of measured) expect(Math.abs(g - 12)).toBeLessThanOrEqual(1);
+      // The privacy note under the preview gets the same gap.
+      const [privacyGap] = await gaps(page, ['.preview', '.privacy']);
+      expect(Math.abs(privacyGap - 12)).toBeLessThanOrEqual(1);
+      if (width === 360) {
+        const noSideways = await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= document.documentElement.clientWidth &&
+            document.body.scrollWidth <= document.documentElement.clientWidth,
+        );
+        expect(noSideways).toBe(true);
+      }
+    });
+  }
+
+  for (const width of [960, 1280]) {
+    test(`at ${width} px the two-column layout keeps its 12 px gaps`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await fillWithPages(page, 3);
+      const noteBox = await box(page, 'textarea#note');
+      const previewBox = await box(page, 'section.preview');
+      expect(previewBox.x).toBeGreaterThanOrEqual(noteBox.x + noteBox.width);
+      const measured = await gaps(page, [
+        '.note-actions',
+        '.size-picker',
+        '.look-picker',
+        '.name-field',
+      ]);
+      expect(measured).toHaveLength(3);
+      for (const g of measured) expect(Math.abs(g - 12)).toBeLessThanOrEqual(1);
+      expect(await page.locator('#app').evaluate((el) => getComputedStyle(el).display)).toBe(
+        'contents',
+      );
+    });
+  }
+});
