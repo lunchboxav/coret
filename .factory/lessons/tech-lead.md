@@ -41,3 +41,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-11-tech-lead-3.md
 - rule: When a layout change moves elements into or out of a container, measure the gaps between neighbouring rows at phone and desktop widths, and look at the phone screenshot for spacing, not only for sideways scroll and overlap.
 - why: I approved PR #61. Below 960 px the controls sit inside `#app`, a plain block, so `.page`'s 12 px gap didn't reach them and the rows touched. The desktop grid hid this because there `#app` uses `display: contents`. Didit caught it from the 360 px screenshot.
+
+## L-2026-12-11-02
+- role: tech-lead
+- scope: local
+- trigger: failure
+- evidence: runs/2026-12-11-qa-3.md, runs/2026-12-11-tech-lead-5.md
+- rule: When a check script starts its own server, the plan and the review must make sure it only measures that server. The script stops if the server exits, and it checks that the response is the app's own page. Hard-coded ports are a correctness risk, not a style note.
+- why: I approved PR #67 and called the hard-coded `--strictPort` 4174 only a shared-box nuisance. QA showed that when another server holds 4174, vite exits, but `npm run perf` still scores the other page 100 and exits 0. That is a false pass.
