@@ -65,3 +65,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-11-dev-1.md
 - rule: When a test loops over page sizes, don't assume a note that has N pages at one size still has N pages at another. Record the page count and breaks before the change under test, and compare against that.
 - why: In M1-T13b, a note with 3 pages at 4:5 had 4 pages at another size, so the look test's fixed "3 pages" assertion failed even though the look kept the breaks.
+
+## L-2026-12-11-02
+- role: dev
+- scope: local
+- trigger: self
+- evidence: runs/2026-12-11-dev-2.md
+- rule: When an existing e2e test fails on a timeout while waiting for `data-export="ready"`, rerun it on the unchanged base commit before blaming the change, and record both results. Don't raise the timeout or edit the test inside an unrelated task.
+- why: In the M1-T13b spacing fix, the `gelap` and `hijau` look tests timed out in full `npm run check` runs. They take 20 to 29 s when they pass and failed the same way on the unchanged `1299ed3`, so the failure was a slow test near its 30 s limit.
