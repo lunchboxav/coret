@@ -24,6 +24,13 @@ const server = spawn(npx, ['vite', 'preview', '--port', String(PORT), '--strictP
   stdio: ['ignore', 'pipe', 'inherit'],
   detached: process.platform !== 'win32',
 });
+// vite prints its local URL once it is listening. Until then, anything answering
+// on the port is someone else's server, so it must not be measured.
+let serverListening = false;
+server.stdout.on('data', (chunk) => {
+  process.stdout.write(chunk);
+  if (String(chunk).includes(`:${PORT}/`)) serverListening = true;
+});
 const stopServer = () => {
   if (server.exitCode !== null) return;
   try {
@@ -35,15 +42,26 @@ const stopServer = () => {
 };
 process.on('exit', stopServer);
 
+const builtPage = readFileSync('dist/index.html', 'utf8');
+
 async function waitForServer() {
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
-    if (server.exitCode !== null) throw new Error('vite preview exited before it was ready');
-    try {
-      const res = await fetch(URL);
-      if (res.ok) return;
-    } catch {
-      // Not up yet.
+    if (server.exitCode !== null) {
+      throw new Error(`vite preview exited before it was ready (is port ${PORT} already in use?)`);
+    }
+    if (serverListening) {
+      try {
+        const res = await fetch(URL);
+        if (res.ok) {
+          // Make sure the page answering is this build, not another server on the port.
+          if ((await res.text()) === builtPage) return;
+          throw new Error(`${URL} is not serving this build's dist/index.html`);
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message.includes('dist/index.html')) throw err;
+        // Not up yet.
+      }
     }
     await new Promise((r) => setTimeout(r, 250));
   }
@@ -60,6 +78,8 @@ try {
   const scores = [];
   const metrics = [];
   for (let i = 1; i <= RUNS; i++) {
+    if (server.exitCode !== null)
+      throw new Error('vite preview stopped during the Lighthouse runs');
     const report = join(out, `run-${i}.json`);
     execFileSync(
       npx,
