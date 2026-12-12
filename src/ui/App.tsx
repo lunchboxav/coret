@@ -91,6 +91,9 @@ export function App() {
         note.value = saved;
         note.dispatchEvent(new Event('input', { bubbles: true }));
       }
+    } else {
+      // Typed before the script loaded: no input listener saw it, so save it now.
+      saveTimer.current = window.setTimeout(saveNow, SAVE_DELAY_MS);
     }
 
     const onInput = () => {

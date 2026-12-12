@@ -447,6 +447,8 @@ test.describe('looks', () => {
     test(`${look.key}: every page changes at once and the exports match, at every size`, async ({
       page,
     }) => {
+      // Three sizes, each drawn and exported twice: 20-29 s on a busy machine, so allow 90 s.
+      test.slow();
       await fillWithPages(page, 3);
       for (const size of SIZES) {
         await page.getByRole('button', { name: id[size] }).click();

@@ -16,6 +16,11 @@ export default tseslint.config(
     },
   },
   {
+    // Node scripts run on the developer's machine, never in the app (npm run perf).
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     // Privacy: the app never talks to a server, so src/ can't use network APIs.
     files: ['src/**/*.{ts,tsx}'],
     rules: {
