@@ -327,3 +327,45 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
   - [ ] 20 pages at 9:16 (iPhone 13, Safari, normal tab): choose the 9:16 size and paste text long enough to split into exactly 20 pages (QA records the text used in the run summary). Scroll through the preview: all 20 pages show their text, none is blank or white, and Safari does not reload the page or show "A problem repeatedly occurred". Then share or download the 20 images: all 20 arrive, in order, and none is blank. Repeat once after switching sizes from 4:5 to 9:16 with the text already in place.
   - [ ] Typing with 20 pages at 9:16 (iPhone 13, Safari): with the 20-page text from the check above in place, put the cursor at the end of page 1 and type the line "Coba ketik cepat 1234567890" three times, pausing about 2 seconds between lines so the preview redraws. Every character appears in the field, in order, with none dropped or doubled, the field never stops responding, and after the last pause the preview shows the new text on the right page. QA screen-records the run at 60 fps and checks every key tap: no character takes more than 100 ms (6 frames) from the tap to appearing in the field (decisions/2026-12-07-typing-delay-limit.md). The run summary records the longest gap seen. One tap over 100 ms fails the check.
 - Plan: (Tech Lead fills this in; M1-T11's plan and QA's 20-page text and script from the M1-T11 run can be reused.)
+
+## M1-T15: Writing-first redesign
+- Serves: R1, R4, R22, R23, R30 (asked by Didit in the Coret group, 2026-12-12, 9:09 PM WIB: "make the design more minimalist, emphasizing on the actual writing experience, make the options to choose theme and image size lesser priority. think of the experience of using notion to write")
+- Depends on: M1-T13 (merged). Answers to Q1 to Q6 below before Tech Lead plans it.
+- Relation to other tasks:
+  - It builds on M1-T13. Looks, auto-fit, page numbers, the name and the mark (P1 to P6) stay as they are; only where the controls live and what the writing screen shows change.
+  - If Didit picks proposal Q1-A, it replaces M1-T13's preview-layout criteria (preview beside the field at 1280 px, under it at 360 px) and PRD R30, and M1-T2's "visible toggle" becomes a toggle in the menu. PM amends the PRD and marks those criteria superseded once Didit answers.
+  - M1-T11 and M1-T12: see Q6.
+- Proposals for Didit (open until Boss relays his answers; the criteria cite them):
+  - Q1, where the preview goes. A (PM's suggestion): the writing screen shows only the text field. One "Pratinjau & bagikan" / "Preview & share" button opens a second view with the pages, size, look, name, share, download and the copy buttons. A back action returns to the field with the cursor where it was. B: the preview stays under or beside the field, but size, look and name move into a menu.
+  - Q2, the menu: one small menu button on the writing screen holds the language toggle and the clear action. With A, size, look and name live in the preview view, not the menu. With B, they live in the menu.
+  - Q3, page count while writing: a small, quiet line such as "3 halaman" / "3 pages" near the preview button, so the writer knows the split without leaving the field. Yes or no?
+  - Q4, desktop width: at 1280 px the text sits in one centred column of readable width, as in Notion, instead of filling the screen. Yes or no?
+  - Q5, the empty field: shows a short placeholder inviting the user to write, such as "Mulai menulis…" / "Start writing…". The words are Didit's call. Is there any other text on the empty screen (a title, a tagline) or none?
+  - Q6, order: T11 part 2 times paste-to-share and checks the screen Didit will launch, so PM suggests it waits until this task merges, to avoid doing it twice. The privacy header check reruns after the redeploy anyway. Does launch (T12) also wait for this task?
+- Acceptance criteria:
+  - First load, empty (360×780 phone and 1280×800 desktop, first visit, no saved draft):
+    - [ ] The text field is the main thing on the screen. The only other controls visible are the menu button (Q2) and the preview/share button (Q1); with Q1-B, the empty preview area shows no controls besides those. No size, look, name or language control is visible without a tap.
+    - [ ] The empty field shows the placeholder (Q5) in the current language. No login, sign-up or account prompt appears (R1).
+    - [ ] With empty or whitespace-only text, the preview/share button is disabled or shows the T7 hint asking the user to write or paste something.
+    - [ ] On desktop, the cursor is in the field on load and typing starts at once. On the phone, one tap anywhere in the empty writing area puts the cursor in the field.
+  - With text:
+    - [ ] Pasting the sample shows all of it in the field with blank lines kept, at the field's own text size, with no sideways scroll at 360 px (R23).
+    - [ ] With Q1-A, no page images show on the writing screen. With Q3 = yes, the page count line shows the same number of pages as the preview view.
+    - [ ] With Q4 = yes, at 1280 px the text column is centred and narrower than the window, and a long line wraps inside it.
+  - Where the controls live, and taps from the writing screen with text in it:
+    - [ ] Size, look and name are reached in at most 2 taps. The current choice shows there, and changing it updates the pages as today.
+    - [ ] The language toggle and the clear action are reached in at most 2 taps through the menu. Switching language keeps the typed text (M1-T2). Clear still empties the field and removes the saved draft (R3).
+    - [ ] Share or download opens in at most 2 taps (with Q1-A: open the preview view, then tap share).
+    - [ ] The copy button still sits next to each page in the preview (R18).
+    - [ ] Size, look, name and language are still remembered after a reload (R4).
+    - [ ] Opening and closing the menu or the preview view never changes the typed text, and returning to the field puts the cursor back where it was.
+  - Phone with the keyboard open (iPhone 13 Safari; Playwright WebKit at 390×844 for the automated part):
+    - [ ] Typing at the end of the sample, the line being typed stays visible above the keyboard, and no button or bar covers it.
+    - [ ] The page doesn't jump or scroll sideways while typing, and every typed character appears in order.
+  - Nothing lost:
+    - [ ] Every automated check from M1-T1 to M1-T10 and M1-T13 still passes, updated only where a control moved: draft saving and restore, page splitting with the 600-word sample, export, share at 20 pages, download at 21, alt text copy and the too-long notice, copy failure message, share-sheet cancel, privacy (no request carries note text, no other origin, storage holds only the draft and settings), looks contrast of 4.5:1 or more, auto-fit and footer.
+    - [ ] Text typed before the script finishes loading is kept (M1-T10), and Lighthouse mobile performance is still 90 or more.
+    - [ ] Every new string (placeholder, button labels, menu items) exists in both languages; the parity test passes (R22).
+    - [ ] Text and controls on the writing screen have contrast of 4.5:1 or more against their background, and the placeholder is still readable.
+    - [ ] Didit approves screenshots of the writing screen (empty and with the sample) and the preview at 360 px and 1280 px, attached to the pull request.
+- Plan: (Tech Lead fills this in after Q1 to Q6 are answered.)
