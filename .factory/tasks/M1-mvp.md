@@ -301,14 +301,14 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 
 ## M1-T12: Launch
 - Serves: launch day (PRD "Launch day"; decisions/2026-12-07-launch-after-m1.md)
-- Depends on: M1-T11 passing on Didit's Netlify address
+- Depends on: every non-deferred M1-T11 criterion passing on Didit's Netlify address; M1-T14 (the deferred 20-page checks) is not required (decisions/2026-12-12-launch-without-20-page-checks.md)
 - Owner: Didit posts; QA confirms T11 and records the post
 - Hosting is done: Didit deployed to Netlify on 2026-12-08, and no hosting work is in this task.
 - Didit's steps:
   1. Post the Netlify address in the Coret group, and hold the iPhone 13 for QA's M1-T11 check on it.
-  2. Once Boss says M1-T11 has passed, post the link on X from @kotakmakan, then post the link to your X post in the Coret group. The date of that post is launch day, and the PRD's 7-day count starts from it.
+  2. Once Boss says M1-T11's non-deferred criteria have passed, post the link on X from @kotakmakan, then post the link to your X post in the Coret group. The date of that post is launch day, and the PRD's 7-day count starts from it.
 - Acceptance criteria:
-  - [ ] Every M1-T11 criterion passes on the Netlify address, with the Android criteria reported as not run. The commit live when Didit posts is the one M1-T11 passed on. If anything is redeployed after T11 passes, QA reruns T11 before the post.
+  - [ ] Every non-deferred M1-T11 criterion passes on the Netlify address, with the Android criteria reported as not run. M1-T14 is not required for launch (decisions/2026-12-12-launch-without-20-page-checks.md). The commit live when Didit posts is the one M1-T11 passed on. If anything is redeployed after T11 passes, QA reruns T11 before the post.
   - [ ] Didit's X post contains the Netlify address, and the post's link and date are recorded in the QA run summary for this task.
 - Plan:
   - Host: Netlify, already set up and serving the site, per Didit on 2026-12-08 (`.factory/decisions/2026-12-08-hosting.md`). No hosting or config work: no `netlify.toml` and no `_redirects`.
