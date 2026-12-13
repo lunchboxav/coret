@@ -20,7 +20,8 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 | R8 | T6 |
 | R9 | T5, T6 |
 | R10, R12, R26 | T5, T13 |
-| R27, R28, R29, R30 | T13 |
+| R27, R28, R29 | T13 |
+| R30 | T13, T15 |
 | R11 | T6, T11 |
 | R13 | T7, T11, T14 |
 | R14, R15, R16 | T7 |
@@ -54,7 +55,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 - Serves: R4, R22
 - Depends on: M1-T1
 - Acceptance criteria:
-  - [ ] A visible toggle switches every UI string between Bahasa Indonesia and English without reloading or losing typed text.
+  - [ ] A visible toggle switches every UI string between Bahasa Indonesia and English without reloading or losing typed text. (Since M1-T15, the toggle lives in the small menu on the writing screen; decisions/2026-12-13-writing-first-redesign.md.)
   - [ ] An automated test fails if any UI string exists in one language and not the other.
   - [ ] After choosing English and reloading, the UI is in English.
   - [ ] If the saved language setting is missing, unreadable or an unknown value, the UI opens in Bahasa Indonesia with no error shown.
@@ -209,9 +210,9 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
     - [ ] The name is still there after a reload, and is kept when the draft is cleared. It's stored only on the device, in `coret:settings` (M1-T9's storage rule).
     - [ ] On a page filled to the last line, no footer item overlaps the note text.
   - Preview layout (R30):
-    - [ ] On a 1280 px wide desktop window, the preview sits beside the text field, and both are visible without scrolling sideways.
-    - [ ] On a 360 px wide phone screen, the preview sits directly under the text field, with no sideways scrolling (R23).
-    - [ ] In both layouts, the size picker, look picker, name field, share and download actions are all reachable, and the copy button still sits next to each page's preview (R18).
+    - [ ] On a 1280 px wide desktop window, the preview sits beside the text field, and both are visible without scrolling sideways. (Superseded by M1-T15 on 2026-12-13, decisions/2026-12-13-writing-first-redesign.md; don't recheck after T15 merges.)
+    - [ ] On a 360 px wide phone screen, the preview sits directly under the text field, with no sideways scrolling (R23). (Superseded by M1-T15 on 2026-12-13, decisions/2026-12-13-writing-first-redesign.md; don't recheck after T15 merges.)
+    - [ ] In both layouts, the size picker, look picker, name field, share and download actions are all reachable, and the copy button still sits next to each page's preview (R18). (Superseded by M1-T15 on 2026-12-13, decisions/2026-12-13-writing-first-redesign.md; don't recheck after T15 merges.)
 
 - Plan (Tech Lead, 2026-12-09). It's split into two PRs so each fits one Dev run. The criteria stay as written. QA checks the auto-fit and footer criteria on PR A, and the looks and preview-layout criteria on PR B.
   - PR A, M1-T13a: auto-fit type, page numbers and name.
@@ -279,7 +280,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 
 ## M1-T11: Real-phone check
 - Serves: R3, R11, R13, R18, R19, R25
-- Depends on: M1-T9, M1-T10, M1-T13, and Didit's Netlify address, coret-app.netlify.app (T11 runs on the production build, with T13's design)
+- Depends on: M1-T9, M1-T10, M1-T13, M1-T15 (Didit, 2026-12-13: the rest of T11 waits for the redesign; checks already passed on 1b99eb3 are rerun on the build with T15, since T12 needs T11 to pass on the commit that launches; decisions/2026-12-13-writing-first-redesign.md), and Didit's Netlify address, coret-app.netlify.app (T11 runs on the production build, with T13's design)
 - Owner: QA, with Didit holding the phones
 - Deferred: Didit moved the three 20-page checks (sharing 20 images, 20 pages at 9:16, typing with 20 pages) to M1-T14 on 2026-12-12 (decisions/2026-12-12-defer-20-page-checks.md). T11 is judged on its remaining criteria.
 - Devices: Didit's iPhone 13 with Safari (decisions/2026-12-07-test-devices.md). The Android criteria below are reported as not run until an Android phone is available, never as passed.
@@ -301,7 +302,7 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 
 ## M1-T12: Launch
 - Serves: launch day (PRD "Launch day"; decisions/2026-12-07-launch-after-m1.md)
-- Depends on: every non-deferred M1-T11 criterion passing on Didit's Netlify address; M1-T14 (the deferred 20-page checks) is not required (decisions/2026-12-12-launch-without-20-page-checks.md)
+- Depends on: M1-T15 merged and deployed (Didit, 2026-12-13, decisions/2026-12-13-writing-first-redesign.md), and every non-deferred M1-T11 criterion passing on Didit's Netlify address; M1-T14 (the deferred 20-page checks) is not required (decisions/2026-12-12-launch-without-20-page-checks.md)
 - Owner: Didit posts; QA confirms T11 and records the post
 - Hosting is done: Didit deployed to Netlify on 2026-12-08, and no hosting work is in this task.
 - Didit's steps:
@@ -329,43 +330,38 @@ Plans by Tech Lead. Order: M1-T1 first, since it creates the project. M1-T2, M1-
 - Plan: (Tech Lead fills this in; M1-T11's plan and QA's 20-page text and script from the M1-T11 run can be reused.)
 
 ## M1-T15: Writing-first redesign
-- Serves: R1, R4, R22, R23, R30 (asked by Didit in the Coret group, 2026-12-12, 9:09 PM WIB: "make the design more minimalist, emphasizing on the actual writing experience, make the options to choose theme and image size lesser priority. think of the experience of using notion to write")
-- Depends on: M1-T13 (merged). Answers to Q1 to Q6 below before Tech Lead plans it.
-- Relation to other tasks:
-  - It builds on M1-T13. Looks, auto-fit, page numbers, the name and the mark (P1 to P6) stay as they are; only where the controls live and what the writing screen shows change.
-  - If Didit picks proposal Q1-A, it replaces M1-T13's preview-layout criteria (preview beside the field at 1280 px, under it at 360 px) and PRD R30, and M1-T2's "visible toggle" becomes a toggle in the menu. PM amends the PRD and marks those criteria superseded once Didit answers.
-  - M1-T11 and M1-T12: see Q6.
-- Proposals for Didit (open until Boss relays his answers; the criteria cite them):
-  - Q1, where the preview goes. A (PM's suggestion): the writing screen shows only the text field. One "Pratinjau & bagikan" / "Preview & share" button opens a second view with the pages, size, look, name, share, download and the copy buttons. A back action returns to the field with the cursor where it was. B: the preview stays under or beside the field, but size, look and name move into a menu.
-  - Q2, the menu: one small menu button on the writing screen holds the language toggle and the clear action. With A, size, look and name live in the preview view, not the menu. With B, they live in the menu.
-  - Q3, page count while writing: a small, quiet line such as "3 halaman" / "3 pages" near the preview button, so the writer knows the split without leaving the field. Yes or no?
-  - Q4, desktop width: at 1280 px the text sits in one centred column of readable width, as in Notion, instead of filling the screen. Yes or no?
-  - Q5, the empty field: shows a short placeholder inviting the user to write, such as "Mulai menulis…" / "Start writing…". The words are Didit's call. Is there any other text on the empty screen (a title, a tagline) or none?
-  - Q6, order: T11 part 2 times paste-to-share and checks the screen Didit will launch, so PM suggests it waits until this task merges, to avoid doing it twice. The privacy header check reruns after the redeploy anyway. Does launch (T12) also wait for this task?
+- Serves: R1, R4, R18, R22, R23, R30 (R30 amended 2026-12-13). Asked by Didit in the Coret group, 2026-12-12, 9:09 PM WIB: "make the design more minimalist, emphasizing on the actual writing experience, make the options to choose theme and image size lesser priority. think of the experience of using notion to write"
+- Depends on: M1-T13 (merged). M1-T11's remaining checks and M1-T12 wait for this task.
+- Product rules, confirmed by Didit on 2026-12-13 (decisions/2026-12-13-writing-first-redesign.md). The criteria cite them as (W1) to (W6):
+  - W1, writing screen: shows only the text field. One "Pratinjau & bagikan" / "Preview & share" button opens a preview view with the pages, size, look, name, share, download and the copy buttons. A back action returns to the field.
+  - W2, menu: one small menu on the writing screen holds the language toggle and "Kosongkan catatan" (the clear action).
+  - W3, page count: a quiet page count, such as "3 halaman" / "3 pages", shows on the writing screen while writing.
+  - W4, desktop: the text sits in one centred column of readable width.
+  - W5, empty screen: the placeholder is "Tuangkan pikiranmu di sini" (Didit's exact words). Nothing else shows besides the menu, the page count rule in W3 and the button in W1. English placeholder: "Pour your thoughts here" (PM's translation; Didit can change it).
+  - W6, order: the rest of M1-T11 and the launch (M1-T12) wait for this task.
+- Relation to other tasks: builds on M1-T13. Looks, auto-fit, page numbers, the name and the mark (P1 to P6) are unchanged; only where controls live and what the writing screen shows change. It replaces M1-T13's preview-layout criteria and the old PRD R30 (both marked), and M1-T2's toggle now lives in the menu (W2).
 - Acceptance criteria:
   - First load, empty (360×780 phone and 1280×800 desktop, first visit, no saved draft):
-    - [ ] The text field is the main thing on the screen. The only other controls visible are the menu button (Q2) and the preview/share button (Q1); with Q1-B, the empty preview area shows no controls besides those. No size, look, name or language control is visible without a tap.
-    - [ ] The empty field shows the placeholder (Q5) in the current language. No login, sign-up or account prompt appears (R1).
-    - [ ] With empty or whitespace-only text, the preview/share button is disabled or shows the T7 hint asking the user to write or paste something.
+    - [ ] The screen shows the text field with the placeholder "Tuangkan pikiranmu di sini" (or "Pour your thoughts here" in English), the menu button (W2) and the "Pratinjau & bagikan" button (W1), and nothing else: no pages, no size, look, name or language control, no title or tagline (W5). No login, sign-up or account prompt appears (R1).
+    - [ ] With empty or whitespace-only text, the "Pratinjau & bagikan" button is disabled, and a hint asks the user to write or paste something (as in M1-T7). No page count shows, or it shows 0; it never shows a wrong number.
     - [ ] On desktop, the cursor is in the field on load and typing starts at once. On the phone, one tap anywhere in the empty writing area puts the cursor in the field.
-  - With text:
-    - [ ] Pasting the sample shows all of it in the field with blank lines kept, at the field's own text size, with no sideways scroll at 360 px (R23).
-    - [ ] With Q1-A, no page images show on the writing screen. With Q3 = yes, the page count line shows the same number of pages as the preview view.
-    - [ ] With Q4 = yes, at 1280 px the text column is centred and narrower than the window, and a long line wraps inside it.
-  - Where the controls live, and taps from the writing screen with text in it:
-    - [ ] Size, look and name are reached in at most 2 taps. The current choice shows there, and changing it updates the pages as today.
-    - [ ] The language toggle and the clear action are reached in at most 2 taps through the menu. Switching language keeps the typed text (M1-T2). Clear still empties the field and removes the saved draft (R3).
-    - [ ] Share or download opens in at most 2 taps (with Q1-A: open the preview view, then tap share).
-    - [ ] The copy button still sits next to each page in the preview (R18).
+    - [ ] At 1280 px, the text column is centred and clearly narrower than the window, and a long line wraps inside it (W4). At 360 px there's no sideways scroll (R23).
+  - With text on the writing screen:
+    - [ ] Pasting the sample shows all of it in the field with blank lines kept, and no page images show on the writing screen (W1).
+    - [ ] The page count (W3) shows the same number of pages the preview view shows, for the sample, for a one-page note, and after the text changes (once the user stops typing). It uses the current language.
+    - [ ] The page count and buttons are quieter than the text: smaller or lighter, yet with contrast of 4.5:1 or more against the background.
+  - Preview view and controls, counting taps from the writing screen with text in it:
+    - [ ] One tap on "Pratinjau & bagikan" opens the preview view with every page in order, and the size picker, look picker, name field, share or download action, and a copy button next to each page (R18).
+    - [ ] Size, look and name are each reached in at most 2 taps, and share or download opens in at most 2 taps. Changing size, look or name updates the pages as today.
+    - [ ] The back action returns to the writing screen with the same text and the cursor where it was. Opening and closing the preview view never changes the text.
+    - [ ] The language toggle and "Kosongkan catatan" are each reached in at most 2 taps through the menu (W2). Switching language keeps the typed text and changes every string, including the placeholder and page count (R22). "Kosongkan catatan" still empties the field and removes the saved draft (R3). Closing the menu without choosing anything changes nothing.
     - [ ] Size, look, name and language are still remembered after a reload (R4).
-    - [ ] Opening and closing the menu or the preview view never changes the typed text, and returning to the field puts the cursor back where it was.
-  - Phone with the keyboard open (iPhone 13 Safari; Playwright WebKit at 390×844 for the automated part):
-    - [ ] Typing at the end of the sample, the line being typed stays visible above the keyboard, and no button or bar covers it.
+  - Phone with the keyboard open (iPhone 13 Safari, checked in the rest of M1-T11; Playwright WebKit at 390×844 for the automated part):
+    - [ ] Typing at the end of the sample, the line being typed stays visible above the keyboard, and no button, menu or page count covers it.
     - [ ] The page doesn't jump or scroll sideways while typing, and every typed character appears in order.
   - Nothing lost:
-    - [ ] Every automated check from M1-T1 to M1-T10 and M1-T13 still passes, updated only where a control moved: draft saving and restore, page splitting with the 600-word sample, export, share at 20 pages, download at 21, alt text copy and the too-long notice, copy failure message, share-sheet cancel, privacy (no request carries note text, no other origin, storage holds only the draft and settings), looks contrast of 4.5:1 or more, auto-fit and footer.
+    - [ ] Every automated check from M1-T1 to M1-T10 and M1-T13 still passes, updated only where a control moved: draft saving and restore, page splitting with the 600-word sample, export, share at 20 pages, download at 21 with the too-many-images message, alt text copy and the too-long notice, the copy-failure message, share-sheet cancel, privacy (no request carries note text, no other origin, storage holds only the draft and settings), looks contrast of 4.5:1 or more, auto-fit and footer.
     - [ ] Text typed before the script finishes loading is kept (M1-T10), and Lighthouse mobile performance is still 90 or more.
-    - [ ] Every new string (placeholder, button labels, menu items) exists in both languages; the parity test passes (R22).
-    - [ ] Text and controls on the writing screen have contrast of 4.5:1 or more against their background, and the placeholder is still readable.
-    - [ ] Didit approves screenshots of the writing screen (empty and with the sample) and the preview at 360 px and 1280 px, attached to the pull request.
-- Plan: (Tech Lead fills this in after Q1 to Q6 are answered.)
+    - [ ] Every new string (placeholder, button label, menu items, page count, back action) exists in both languages, and the parity test passes (R22).
+    - [ ] Didit approves screenshots attached to the pull request: the writing screen empty and with the sample, the open menu, and the preview view, each at 360 px and 1280 px.
+- Plan: (Tech Lead fills this in.)

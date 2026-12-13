@@ -61,7 +61,7 @@ Each is a behaviour a person can see or a test can assert.
 - R27: The note text is set as large as the page allows.
 - R28: The user can pick one of two or three looks for the images, and the choice is remembered on the device.
 - R29: Each image shows its page number (such as "1/3") and, if the user gave one, their name or handle in the footer, alongside the mark (R10).
-- R30: On desktop the preview sits beside the text field; on phones it sits directly under it.
+- R30: The writing screen shows only the text field, on desktop in one centred column of readable width. The pages and the size, look, name, share and copy controls open from one "Preview & share" button. (Amended 2026-12-13 by decisions/2026-12-13-writing-first-redesign.md; was: on desktop the preview sits beside the text field, on phones directly under it.)
 
 ## Non-goals
 - Accounts, login, backend, database.
