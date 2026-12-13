@@ -38,5 +38,7 @@
   "look.hijau": "Hijau",
   "menu.label": "Menu",
   "preview.open": "Pratinjau & bagikan",
-  "preview.back": "Kembali ke tulisan"
+  "preview.back": "Kembali ke tulisan",
+  "count.pages.one": "{n} halaman",
+  "count.pages.other": "{n} halaman"
 }

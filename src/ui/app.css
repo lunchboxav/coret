@@ -65,9 +65,12 @@ body {
 
 /* M1-T15: the note reads as a page. It fills the screen under the bar, so one tap
    anywhere in the empty area lands in the field. */
+/* W4: one centred column of readable width; on a phone it's the full width. */
 .note {
   display: block;
   width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
   min-height: calc(100vh - 100px);
   min-height: calc(100dvh - 100px);
   padding: 0;
@@ -335,17 +338,25 @@ body {
   display: contents;
 }
 
-/* The bar sits above the note (it is rendered after it, in #app) and never at the
-   bottom, so the phone keyboard can't cover it or the line being typed. */
-.writing-bar {
+/* The bar's static slot, before the note in index.html. Its min-height is the bar's
+   height, so the note is already in place before the script loads and doesn't jump
+   when React fills the slot (M1-T15b). It sits at the top, never the bottom, so the
+   phone keyboard can't cover it or the line being typed. Same column as the note (W4). */
+.bar-slot {
   position: sticky;
   top: 0;
   z-index: 1;
-  order: -1;
+  width: 100%;
+  max-width: 42rem;
+  min-height: 44px;
+  margin-inline: auto;
+  background: #fbfaf7;
+}
+
+.writing-bar {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: #fbfaf7;
 }
 
 .bar-actions {
@@ -353,6 +364,20 @@ body {
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+}
+
+.bar-actions .button {
+  padding: 0 12px;
+}
+
+/* W3: quieter than the note (smaller, muted), still 5.4:1 on the page background. */
+.page-count {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: #6b675f;
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .preview-button[aria-disabled='true'] {

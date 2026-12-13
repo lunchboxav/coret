@@ -10,7 +10,11 @@ interface Props {
   onClear: () => void;
 }
 
-/** One small menu on the writing screen with the language toggle and "Kosongkan catatan" (M1-T15, W2). */
+/**
+ * One small menu on the writing screen with the language toggle and "Kosongkan catatan" (M1-T15, W2).
+ * A disclosure button (aria-expanded + aria-controls) over plain buttons, not an ARIA menu:
+ * no menuitem roles and no arrow keys (M1-T15b review point 2).
+ */
 export function Menu({ lang, onLang, onClear }: Props) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -58,7 +62,6 @@ export function Menu({ lang, onLang, onClear }: Props) {
         ref={buttonRef}
         type="button"
         className="button menu-button"
-        aria-haspopup="menu"
         aria-expanded={open}
         aria-controls="menu-panel"
         onClick={() => setOpen((o) => !o)}
