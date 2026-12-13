@@ -81,3 +81,19 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-11-dev-3.md
 - rule: Start the full `npm run perf && npm run check` detached (`setsid nohup ... > log 2>&1 &`, ending with `echo exit=$?`) and read the log, rather than running it in the foreground of a shell call. After any cut-off run, kill leftover `vite preview` processes before rerunning.
 - why: In M1-T10, two foreground runs of the 3 to 4 minute check were aborted when my session was interrupted, losing the result and leaving a preview server on port 4173.
+
+## L-2026-12-13-01
+- role: dev
+- scope: candidate
+- trigger: self
+- evidence: runs/2026-12-13-dev-1.md
+- rule: When a button uses `aria-disabled="true"` so a tap can still show a hint, click it in Playwright with `{ force: true }`, and assert `aria-disabled` separately.
+- why: Playwright treats `aria-disabled` as disabled and waits for it to enable, so the M1-T15a "tap shows the hint" tests timed out at 30 s instead of tapping.
+
+## L-2026-12-13-02
+- role: dev
+- scope: local
+- trigger: self
+- evidence: runs/2026-12-13-dev-1.md
+- rule: When a control moves behind a view that needs text to open, pick the size or look on a one-character note before filling the long text, then wait until the canvases' aria-labels show the long text. Don't fill first and switch after.
+- why: In M1-T15a, filling the emoji list and then switching to 9:16 laid out and exported it twice, and the WebKit export test hit its 30 s limit.
