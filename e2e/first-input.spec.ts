@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import id from '../src/i18n/id.json' with { type: 'json' };
+import { openPreview } from './helpers';
 
 // R24: the field takes typing before the app's script has loaded, on a slow
 // phone, and the app keeps that text once it starts. Chromium only, because
@@ -41,6 +42,9 @@ test('typing before the script loads, under 4× CPU throttling, is kept once it 
   release();
 
   // The app starts, keeps the text, shows it in the preview and saves it as the draft.
+  // The size picker lives in the preview view since M1-T15.
+  await expect(page.locator('.preview-button')).toBeVisible({ timeout: 15_000 });
+  await openPreview(page);
   await expect(page.getByRole('group', { name: id['size.label'] })).toBeVisible({
     timeout: 15_000,
   });

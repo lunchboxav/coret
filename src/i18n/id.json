@@ -2,7 +2,7 @@
   "app.title": "Coret",
   "app.tagline": "Tempel tulisanmu, jadikan gambar siap posting.",
   "note.label": "Catatan",
-  "note.placeholder": "Tulis atau tempel catatanmu di sini…",
+  "note.placeholder": "Tuangkan pikiranmu di sini",
   "app.privacy": "Semua diproses di perangkatmu. Tidak ada yang dikirim ke server.",
   "lang.label": "Bahasa",
   "lang.id": "ID",
@@ -35,5 +35,8 @@
   "look.label": "Tampilan gambar",
   "look.kertas": "Kertas",
   "look.gelap": "Gelap",
-  "look.hijau": "Hijau"
+  "look.hijau": "Hijau",
+  "menu.label": "Menu",
+  "preview.open": "Pratinjau & bagikan",
+  "preview.back": "Kembali ke tulisan"
 }

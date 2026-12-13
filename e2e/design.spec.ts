@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import en from '../src/i18n/en.json' with { type: 'json' };
 import id from '../src/i18n/id.json' with { type: 'json' };
+import { backToWriting, openMenu, openPreview } from './helpers';
 
 // These tests read exported images back with fetch(blob:), which connect-src 'none'
 // blocks, so the page is served without its policy meta tag (see export.spec.ts).
@@ -58,6 +59,7 @@ const compact = (s: string) => s.replace(/\s+/g, '');
 
 /** The preview follows the note after a short delay, so wait until the drawn pages are this text. */
 async function fill(page: Page, text: string) {
+  await backToWriting(page);
   await note(page).fill(text);
   if (text.trim() === '') {
     await expect(preview(page)).toHaveAttribute('data-page-count', '0');
@@ -74,6 +76,8 @@ async function fill(page: Page, text: string) {
       ),
     )
     .toBe(compact(text));
+  // The pages are in the preview view (M1-T15).
+  await openPreview(page);
   await expect(canvases(page).first()).toBeVisible();
   await ready(page);
 }
@@ -103,6 +107,20 @@ const pageNumbers = (page: Page) =>
   canvases(page).evaluateAll((cs) => cs.map((c) => (c as HTMLElement).dataset.pageNumber ?? null));
 
 const SIZES = ['size.4:5.name', 'size.1:1.name', 'size.9:16.name'] as const;
+
+/**
+ * Picks a size in the preview view (M1-T15). That view opens only with text, so an
+ * empty note first gets a one-character placeholder, which the next fill replaces.
+ */
+async function pickSize(
+  page: Page,
+  key: (typeof SIZES)[number],
+  strings: Record<string, string> = id,
+) {
+  if ((await note(page).inputValue()).trim() === '') await fill(page, '.');
+  await openPreview(page);
+  await page.getByRole('button', { name: strings[key] }).click();
+}
 
 /** Ink bounds of the note text (above the footer band) on a canvas, in canvas pixels. */
 function textBounds(page: Page, index: number) {
@@ -196,7 +214,7 @@ test.describe('auto-fit type', () => {
     test(`"Halo" at ${size} is larger than the sample's text and stays inside the margins`, async ({
       page,
     }) => {
-      await page.getByRole('button', { name: id[size] }).click();
+      await pickSize(page, size);
       await fill(page, sample);
       const [sampleSize] = await fontSizes(page);
       expect(sampleSize).toBe(44);
@@ -212,7 +230,7 @@ test.describe('auto-fit type', () => {
     });
 
     test(`a long URL at ${size} wraps inside the page at the largest size`, async ({ page }) => {
-      await page.getByRole('button', { name: id[size] }).click();
+      await pickSize(page, size);
       await fill(page, 'https://contoh.id/' + 'bagian-yang-panjang/'.repeat(4));
       await expect(preview(page)).toHaveAttribute('data-page-count', '1');
       const b = await textBounds(page, 0);
@@ -315,6 +333,7 @@ test.describe('footer: page numbers and name', () => {
 
     await page.reload();
     await expect(nameField(page)).toHaveValue('Didit 🏀');
+    await openMenu(page);
     await page.getByRole('button', { name: id['note.clear'] }).click();
     await expect(nameField(page)).toHaveValue('Didit 🏀');
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('coret:settings')!));
@@ -324,6 +343,8 @@ test.describe('footer: page numbers and name', () => {
   });
 
   test('the name is cut at 30 characters when typed or pasted', async ({ page }) => {
+    // The name field is in the preview view (M1-T15), which opens once there's text.
+    await fill(page, 'Halo');
     await nameField(page).fill('🏀'.repeat(35));
     await expect(nameField(page)).toHaveValue('🏀'.repeat(30));
     await nameField(page).fill('');
@@ -351,9 +372,12 @@ test.describe('footer: page numbers and name', () => {
       test(`a name of 30 × 🏀 on a three-page note stays inside the margins and clear of the page number at ${size} in ${lang}`, async ({
         page,
       }) => {
-        if (lang === 'en') await page.getByRole('button', { name: id['lang.en.name'] }).click();
+        if (lang === 'en') {
+          await openMenu(page);
+          await page.getByRole('button', { name: id['lang.en.name'] }).click();
+        }
         const labels = lang === 'en' ? en : id;
-        await page.getByRole('button', { name: labels[size] }).click();
+        await pickSize(page, size, labels);
         await fillWithPages(page, 3);
         await nameField(page).fill('🏀'.repeat(30));
         await expect(nameField(page)).toHaveValue('🏀'.repeat(30));
@@ -380,8 +404,10 @@ const LOOKS = [
 ] as const;
 type LookKey = (typeof LOOKS)[number]['key'];
 
+// includeHidden: with an empty note the preview view (and the picker) can't be opened
+// since M1-T15, but the chosen look can still be read.
 const lookButton = (page: Page, key: LookKey, strings: Record<string, string> = id) =>
-  page.getByRole('button', { name: strings[`look.${key}`], exact: true });
+  page.getByRole('button', { name: strings[`look.${key}`], exact: true, includeHidden: true });
 
 /** The background colour at the top-left corner of each preview page. */
 const backgrounds = (page: Page) =>
@@ -424,6 +450,8 @@ test.describe('looks', () => {
   test('offers the three looks in the UI language, with Kertas selected on a first visit', async ({
     page,
   }) => {
+    // The look picker is in the preview view (M1-T15), which opens once there's text.
+    await fill(page, 'Halo');
     const group = page.getByRole('group', { name: id['look.label'] });
     await expect(group.getByRole('button')).toHaveText([
       id['look.kertas'],
@@ -431,10 +459,11 @@ test.describe('looks', () => {
       id['look.hijau'],
     ]);
     await expect(lookButton(page, 'kertas')).toHaveAttribute('aria-pressed', 'true');
-    await fill(page, 'Halo');
     expect(await backgrounds(page)).toEqual([[251, 250, 247]]);
 
+    await openMenu(page);
     await page.getByRole('button', { name: id['lang.en.name'] }).click();
+    await openPreview(page);
     const enGroup = page.getByRole('group', { name: en['look.label'] });
     await expect(enGroup.getByRole('button')).toHaveText([
       en['look.kertas'],
@@ -477,9 +506,11 @@ test.describe('looks', () => {
     await pickLook(page, 'gelap');
     expect(await storedLook(page)).toBe('gelap');
     await page.reload();
+    await openPreview(page);
     await expect(lookButton(page, 'gelap')).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(async () => (await backgrounds(page))[0]?.join()).toBe('25,26,23');
 
+    await openMenu(page);
     await page.getByRole('button', { name: id['note.clear'] }).click();
     await expect(lookButton(page, 'gelap')).toHaveAttribute('aria-pressed', 'true');
     expect(await storedLook(page)).toBe('gelap');
@@ -509,7 +540,10 @@ test.describe('looks', () => {
   });
 });
 
-test.describe('preview layout', () => {
+// M1-T15 replaced M1-T13's side-by-side and under-the-field layouts (their criteria are
+// marked superseded) with a separate preview view. These check the same things there:
+// every control reachable with no sideways scroll, and 12 px between the rows.
+test.describe('preview view layout', () => {
   const box = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!;
 
   async function reachable(page: Page) {
@@ -542,35 +576,6 @@ test.describe('preview layout', () => {
         document.body.scrollWidth <= document.documentElement.clientWidth,
     );
 
-  test('at 1280 px the preview sits beside the text field', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/');
-    await fillWithPages(page, 3);
-    const noteBox = await box(page, 'textarea#note');
-    const previewBox = await box(page, 'section.preview');
-    expect(previewBox.x).toBeGreaterThanOrEqual(noteBox.x + noteBox.width);
-    expect(previewBox.y).toBeLessThan(noteBox.y + noteBox.height);
-    expect(previewBox.x + previewBox.width).toBeLessThanOrEqual(1280);
-    expect(await noSidewaysScroll(page)).toBe(true);
-    await reachable(page);
-  });
-
-  test('at 360 px the preview sits directly under the text field', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 740 });
-    await page.goto('/');
-    await fillWithPages(page, 3);
-    const noteBox = await box(page, 'textarea#note');
-    const previewBox = await box(page, 'section.preview');
-    expect(previewBox.y).toBeGreaterThanOrEqual(noteBox.y + noteBox.height);
-    expect(Math.abs(previewBox.x - noteBox.x)).toBeLessThanOrEqual(1);
-    expect(await noSidewaysScroll(page)).toBe(true);
-    await reachable(page);
-  });
-});
-
-test.describe('control row spacing', () => {
-  const box = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!;
-
   // Gaps between the bottom of one row and the top of the next, in DOM order.
   async function gaps(page: Page, selectors: string[]) {
     const boxes: { y: number; height: number }[] = [];
@@ -578,50 +583,31 @@ test.describe('control row spacing', () => {
     return boxes.slice(1).map((b, i) => b.y - (boxes[i].y + boxes[i].height));
   }
 
-  const mobileRows = ['.note-actions', '.size-picker', '.look-picker', '.name-field', '.preview'];
+  const rows = [
+    '.back-button',
+    '.size-picker',
+    '.look-picker',
+    '.name-field',
+    'section.preview',
+    '.privacy',
+  ];
 
-  for (const width of [360, 959]) {
-    test(`at ${width} px the control rows have 12 px between them`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
+  for (const [width, height] of [
+    [360, 740],
+    [1280, 800],
+  ] as const) {
+    test(`at ${width} px every control is reachable with 12 px between the rows`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
       await page.goto('/');
       await fillWithPages(page, 3);
-      await expect(page.locator('.share-bar button').first()).toBeVisible();
-      const measured = await gaps(page, mobileRows);
-      expect(measured).toHaveLength(4);
+      await expect(note(page)).toBeHidden();
+      expect(await noSidewaysScroll(page)).toBe(true);
+      await reachable(page);
+      const measured = await gaps(page, rows);
+      expect(measured).toHaveLength(rows.length - 1);
       for (const g of measured) expect(Math.abs(g - 12)).toBeLessThanOrEqual(1);
-      // The privacy note under the preview gets the same gap.
-      const [privacyGap] = await gaps(page, ['.preview', '.privacy']);
-      expect(Math.abs(privacyGap - 12)).toBeLessThanOrEqual(1);
-      if (width === 360) {
-        const noSideways = await page.evaluate(
-          () =>
-            document.documentElement.scrollWidth <= document.documentElement.clientWidth &&
-            document.body.scrollWidth <= document.documentElement.clientWidth,
-        );
-        expect(noSideways).toBe(true);
-      }
-    });
-  }
-
-  for (const width of [960, 1280]) {
-    test(`at ${width} px the two-column layout keeps its 12 px gaps`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto('/');
-      await fillWithPages(page, 3);
-      const noteBox = await box(page, 'textarea#note');
-      const previewBox = await box(page, 'section.preview');
-      expect(previewBox.x).toBeGreaterThanOrEqual(noteBox.x + noteBox.width);
-      const measured = await gaps(page, [
-        '.note-actions',
-        '.size-picker',
-        '.look-picker',
-        '.name-field',
-      ]);
-      expect(measured).toHaveLength(3);
-      for (const g of measured) expect(Math.abs(g - 12)).toBeLessThanOrEqual(1);
-      expect(await page.locator('#app').evaluate((el) => getComputedStyle(el).display)).toBe(
-        'contents',
-      );
     });
   }
 });

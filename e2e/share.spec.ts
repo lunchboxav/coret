@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import id from '../src/i18n/id.json' with { type: 'json' };
+import { backToWriting, openPreview } from './helpers';
 
 // These tests read the exported images back with fetch(blob:), which the page's
 // connect-src 'none' blocks. They serve the page without its policy meta tag
@@ -42,6 +43,7 @@ const downloadButton = (page: Page) => page.getByRole('button', { name: id['shar
 
 /** Fills the note and waits until the preview has laid out this exact text. */
 async function fillAndCount(page: Page, text: string): Promise<number> {
+  await backToWriting(page);
   await note(page).fill(text);
   const lastLine = text.slice(text.lastIndexOf('\n') + 1).trim();
   await expect
@@ -69,6 +71,22 @@ async function fillWithPages(page: Page, pages: number): Promise<void> {
   }
   expect(await fillAndCount(page, textOf(lo))).toBe(pages);
   await expect(preview(page)).toHaveAttribute('data-export', 'ready', { timeout: 60_000 });
+  // Share and download are in the preview view (M1-T15).
+  await openPreview(page);
+}
+
+/**
+ * With no text the preview view can't open (M1-T15): the hidden share action stays
+ * disabled, and tapping "Pratinjau & bagikan" asks for some text instead.
+ */
+async function expectAsksForText(page: Page, action: string) {
+  await expect(page.getByRole('button', { name: action, includeHidden: true })).toBeDisabled();
+  await expect(page.locator('.preview-button')).toHaveAttribute('aria-disabled', 'true');
+  // Playwright waits for aria-disabled buttons to enable; force sends the tap anyway.
+  await page.locator('.preview-button').click({ force: true });
+  await expect(page.locator('.write-hint')).toHaveText(id['share.empty']);
+  await expect(page.locator('.write-hint')).toBeVisible();
+  await expect(page.locator('.preview-view')).toBeHidden();
 }
 
 /** A share sheet stub that records what it was given, can be told to cancel or fail. */
@@ -165,13 +183,13 @@ test.describe('where the browser can share files', () => {
   test('empty or whitespace-only text disables sharing and asks for some text', async ({
     page,
   }) => {
-    await expect(shareButton(page)).toBeDisabled();
-    await expect(page.getByText(id['share.empty'])).toBeVisible();
+    await expectAsksForText(page, id['share.share']);
     await note(page).fill('   \n\n  \t ');
     await page.waitForTimeout(400);
-    await expect(shareButton(page)).toBeDisabled();
-    await expect(page.getByText(id['share.empty'])).toBeVisible();
-    await expect(downloadButton(page)).toHaveCount(0);
+    await expectAsksForText(page, id['share.share']);
+    await expect(
+      page.getByRole('button', { name: id['share.download'], includeHidden: true }),
+    ).toHaveCount(0);
   });
 
   test('shares 1 page as coret-01.png', async ({ page }) => {
@@ -243,9 +261,10 @@ test.describe("where the browser can't share files", () => {
   });
 
   test('empty text disables download and asks for some text', async ({ page }) => {
-    await expect(downloadButton(page)).toBeDisabled();
-    await expect(page.getByText(id['share.empty'])).toBeVisible();
-    await expect(shareButton(page)).toHaveCount(0);
+    await expectAsksForText(page, id['share.download']);
+    await expect(
+      page.getByRole('button', { name: id['share.share'], includeHidden: true }),
+    ).toHaveCount(0);
   });
 
   test('offers download with a short explanation, and saves 1 page', async ({ page }) => {
