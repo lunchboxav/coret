@@ -25,6 +25,22 @@ describe('translations', () => {
   });
 });
 
+describe('writing-first strings (M1-T15)', () => {
+  it("uses Didit's exact placeholder, and the English one, with no trailing ellipsis", () => {
+    expect(id['note.placeholder']).toBe('Tuangkan pikiranmu di sini');
+    expect(en['note.placeholder']).toBe('Pour your thoughts here');
+  });
+
+  it('has the preview button, back action and menu in both languages', () => {
+    expect(id['preview.open']).toBe('Pratinjau & bagikan');
+    expect(en['preview.open']).toBe('Preview & share');
+    expect(id['preview.back']).toBe('Kembali ke tulisan');
+    expect(en['preview.back']).toBe('Back to writing');
+    expect(id['menu.label']).toBe('Menu');
+    expect(en['menu.label']).toBe('Menu');
+  });
+});
+
 describe('t()', () => {
   afterEach(() => setLocale('id'));
 

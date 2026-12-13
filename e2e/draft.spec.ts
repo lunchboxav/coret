@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import id from '../src/i18n/id.json' with { type: 'json' };
+import { openMenu } from './helpers';
 
 const TEXT = 'Catatan pertama.\n\nBaris ketiga tetap ada 👨‍👩‍👧‍👦';
 
@@ -43,6 +44,7 @@ test.describe('draft on the device', () => {
     await note.fill(TEXT);
     await waitForSave(page);
 
+    await openMenu(page);
     await page.getByRole('button', { name: id['note.clear'] }).click();
     await expect(note).toHaveValue('');
     await page.reload();
@@ -68,7 +70,10 @@ test.describe('draft on the device', () => {
       await page.addInitScript((value) => localStorage.setItem('coret:draft', value), raw);
       await page.goto('/');
       await expect(page.locator('textarea#note')).toHaveValue('');
-      await expect(page.locator('.privacy')).toBeVisible();
+      // The app has started. (Before M1-T15 this checked the privacy line, which now
+      // sits in the preview view, and that view can't open with an empty note.)
+      await expect(page.locator('.preview-button')).toBeVisible();
+      await expect(page.locator('.privacy')).toHaveText(id['app.privacy']);
       expect(errors).toEqual([]);
     });
   }
@@ -86,6 +91,7 @@ test.describe('draft on the device', () => {
     await page.waitForTimeout(500);
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     await expect(note).toHaveValue(TEXT);
+    await openMenu(page);
     await page.getByRole('button', { name: id['note.clear'] }).click();
     await expect(note).toHaveValue('');
     expect(errors).toEqual([]);
@@ -95,6 +101,7 @@ test.describe('draft on the device', () => {
     await page.goto('/');
     await page.locator('textarea#note').fill(TEXT);
     await waitForSave(page);
+    await openMenu(page);
     await page.getByRole('button', { name: id['lang.en.name'] }).click();
     await page.reload();
     const keys = await page.evaluate(() => Object.keys(localStorage).sort());

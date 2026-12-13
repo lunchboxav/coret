@@ -32,17 +32,6 @@ body {
   padding: 16px;
 }
 
-.header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.header-text {
-  min-width: 0;
-}
-
 .lang-toggle {
   display: inline-flex;
   flex-shrink: 0;
@@ -74,37 +63,28 @@ body {
   outline-offset: -2px;
 }
 
-.title {
-  margin: 0;
-  font-size: 1.5rem;
-}
-
-.tagline {
-  margin: 4px 0 0;
-  color: #5c5c5c;
-  font-size: 0.95rem;
-}
-
+/* M1-T15: the note reads as a page. It fills the screen under the bar, so one tap
+   anywhere in the empty area lands in the field. */
 .note {
   display: block;
   width: 100%;
-  min-height: 50dvh;
-  padding: 12px;
-  border: 1px solid #d9d6cf;
-  border-radius: 8px;
-  background: #fff;
+  min-height: calc(100vh - 100px);
+  min-height: calc(100dvh - 100px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: inherit;
   font: inherit;
   font-size: 16px;
   line-height: 1.5;
-  resize: vertical;
+  resize: none;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .note:focus {
-  outline: 2px solid #3d6df2;
-  outline-offset: 1px;
+  outline: none;
 }
 
 .privacy {
@@ -123,12 +103,6 @@ body {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
-}
-
-.note-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
 }
 
 .button {
@@ -351,49 +325,80 @@ body {
   border-radius: 50%;
 }
 
-/* Narrow screens: #app is a plain block, so .page's gap never reaches the control rows.
-   Give it the same 12 px column gap. Only below 960 px, so the desktop grid keeps #app as display: contents (M1-T13b spacing fix). */
-@media (max-width: 959.98px) {
-  #app {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+/* M1-T15: one page, two views. #app's children (the writing bar and the preview view)
+   join .page's column, so they share its 12 px gap. */
+[hidden] {
+  display: none !important;
 }
 
-/* Wide screens: the editor and controls on the left, the preview beside them (M1-T13b, R30).
-   #app holds the controls and the preview, so it lets its children join .page's grid. */
-@media (min-width: 960px) {
-  .page {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto auto 1fr auto;
-    column-gap: 24px;
-    align-items: start;
-    max-width: 1280px;
-  }
-  #app {
-    display: contents;
-  }
-  .page > .header,
-  .page > .note,
-  #app > .note-actions,
-  #app > .size-picker,
-  #app > .look-picker,
-  #app > .name-field,
-  #app > .privacy {
-    grid-column: 1;
-  }
-  #app > .preview {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    position: sticky;
-    top: 0;
-    max-height: 100vh;
-    overflow-y: auto;
-    padding-top: 16px;
-  }
-  #app > .preview .preview-pages {
-    grid-template-columns: 1fr;
-  }
+#app {
+  display: contents;
+}
+
+/* The bar sits above the note (it is rendered after it, in #app) and never at the
+   bottom, so the phone keyboard can't cover it or the line being typed. */
+.writing-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #fbfaf7;
+}
+
+.bar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.preview-button[aria-disabled='true'] {
+  border-color: #e6e3dc;
+  color: #6b675f;
+  cursor: not-allowed;
+}
+
+.write-hint {
+  margin: 0;
+  color: #5c5c5c;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.write-hint:empty {
+  display: none;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 200px;
+  padding: 8px;
+  border: 1px solid #d9d6cf;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
+}
+
+.preview-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.back-button {
+  align-self: flex-start;
 }

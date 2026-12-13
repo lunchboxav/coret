@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import en from '../src/i18n/en.json' with { type: 'json' };
 import id from '../src/i18n/id.json' with { type: 'json' };
+import { openMenu } from './helpers';
 
 const TEXT = 'Catatan pertama.\n\nBaris kedua tetap ada.';
 
@@ -10,10 +11,13 @@ async function expectStrings(page: Page, strings: typeof id, lang: 'id' | 'en') 
     'placeholder',
     strings['note.placeholder'],
   );
-  await expect(page.locator('.tagline')).toHaveText(strings['app.tagline']);
   await expect(page.locator('label[for="note"]')).toHaveText(strings['note.label']);
   await expect(page.locator('.privacy')).toHaveText(strings['app.privacy']);
+  // The toggle lives in the menu (M1-T15, W2); open it to see it, then close it again.
+  await openMenu(page);
   await expect(page.getByRole('group', { name: strings['lang.label'] })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#menu-panel')).toHaveCount(0);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
     strings['app.tagline'],
@@ -30,14 +34,17 @@ test.describe('language toggle', () => {
     let loads = 0;
     page.on('load', () => loads++);
 
+    await openMenu(page);
     await page.getByRole('button', { name: id['lang.en.name'] }).click();
     await expectStrings(page, en, 'en');
+    await openMenu(page);
     await expect(page.getByRole('button', { name: en['lang.en.name'] })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     await expect(note).toHaveValue(TEXT);
 
+    await openMenu(page);
     await page.getByRole('button', { name: en['lang.id.name'] }).click();
     await expectStrings(page, id, 'id');
     await expect(note).toHaveValue(TEXT);
@@ -46,6 +53,7 @@ test.describe('language toggle', () => {
 
   test('keeps English after a reload', async ({ page }) => {
     await page.goto('/');
+    await openMenu(page);
     await page.getByRole('button', { name: id['lang.en.name'] }).click();
     await expectStrings(page, en, 'en');
     await page.reload();

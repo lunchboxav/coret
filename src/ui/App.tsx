@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { clearDraft, loadDraft, saveDraft } from '../anon/draft';
 import {
   capName,
@@ -9,14 +8,10 @@ import {
   type Look,
   type PageSize,
 } from '../anon/settings';
-import { setLocale, t } from '../i18n';
-import { ClearButton } from './ClearButton';
-import { LangToggle } from './LangToggle';
-import { LookPicker } from './LookPicker';
-import { NameField } from './NameField';
-import { Preview } from './Preview';
-import { SizePicker } from './SizePicker';
+import { setLocale } from '../i18n';
+import { PreviewView } from './PreviewView';
 import { applyStaticStrings } from './staticStrings';
+import { WritingBar } from './WritingBar';
 
 function applyLang(lang: Lang) {
   setLocale(lang);
@@ -33,6 +28,13 @@ function noteField(): HTMLTextAreaElement | null {
   return document.getElementById('note') as HTMLTextAreaElement | null;
 }
 applyLang(initialLang);
+
+type View = 'write' | 'preview';
+
+const hasText = (value: string) => value.trim() !== '';
+
+// The view is never saved: a reload, even with the preview open, starts on the writing view.
+if (history.state !== null) history.replaceState(null, '');
 
 // The note field is plain HTML in index.html so typing works before this
 // script loads. React never renders or controls it, so switching language
@@ -68,6 +70,69 @@ export function App() {
   const changeSize = (next: PageSize) => {
     saveSettings({ size: next });
     setSize(next);
+  };
+
+  // M1-T15: two views in one page (decisions/2026-12-13-writing-preview-views.md).
+  const [view, setView] = useState<View>('write');
+  const [noteHasText, setNoteHasText] = useState(() => hasText(noteField()?.value ?? ''));
+  const [showHint, setShowHint] = useState(false);
+  const backRef = useRef<HTMLButtonElement>(null);
+  const selection = useRef<{ start: number; end: number } | null>(null);
+
+  // Registered before the draft restore below, so a restored draft also enables the button.
+  useEffect(() => {
+    const note = noteField();
+    if (!note) return;
+    const onInput = () => {
+      setNoteHasText(hasText(note.value));
+      setShowHint(false);
+    };
+    note.addEventListener('input', onInput);
+    return () => note.removeEventListener('input', onInput);
+  }, []);
+
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      const state = e.state as { view?: View } | null;
+      setView(state?.view === 'preview' ? 'preview' : 'write');
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const shown = useRef<View>('write');
+  useLayoutEffect(() => {
+    const note = noteField();
+    if (note) note.hidden = view !== 'write';
+    if (shown.current === view) return;
+    shown.current = view;
+    if (view === 'preview') {
+      window.scrollTo(0, 0);
+      backRef.current?.focus();
+    } else if (note) {
+      note.focus();
+      const saved = selection.current;
+      if (saved) note.setSelectionRange(saved.start, saved.end);
+    }
+  }, [view]);
+
+  const openPreview = () => {
+    const note = noteField();
+    if (!note || !hasText(note.value)) {
+      setShowHint(true);
+      note?.focus();
+      return;
+    }
+    if (view === 'preview') return;
+    selection.current = { start: note.selectionStart, end: note.selectionEnd };
+    history.pushState({ view: 'preview' }, '');
+    setView('preview');
+  };
+
+  // Back pops the entry opening pushed, so the phone's back gesture does the same.
+  const backToWriting = () => {
+    if ((history.state as { view?: View } | null)?.view === 'preview') history.back();
+    else setView('write');
   };
 
   const saveTimer = useRef<number | undefined>(undefined);
@@ -124,19 +189,29 @@ export function App() {
     note.focus();
   };
 
-  const langRoot = document.getElementById('lang-root');
-
   return (
     <>
-      {langRoot && createPortal(<LangToggle lang={lang} onChange={changeLang} />, langRoot)}
-      <div className="note-actions">
-        <ClearButton onClear={clearNote} />
-      </div>
-      <SizePicker size={size} onChange={changeSize} />
-      <LookPicker look={look} onChange={changeLook} />
-      <NameField name={name} onChange={changeName} />
-      <Preview size={size} lang={lang} name={name} look={look} />
-      <p className="privacy">{t('app.privacy')}</p>
+      <WritingBar
+        hidden={view !== 'write'}
+        hasText={noteHasText}
+        showHint={showHint}
+        lang={lang}
+        onLang={changeLang}
+        onClear={clearNote}
+        onPreview={openPreview}
+      />
+      <PreviewView
+        hidden={view !== 'preview'}
+        backRef={backRef}
+        onBack={backToWriting}
+        lang={lang}
+        size={size}
+        onSize={changeSize}
+        look={look}
+        onLook={changeLook}
+        name={name}
+        onName={changeName}
+      />
     </>
   );
 }

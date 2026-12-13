@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import en from '../src/i18n/en.json' with { type: 'json' };
 import id from '../src/i18n/id.json' with { type: 'json' };
+import { backToWriting, openMenu, openPreview } from './helpers';
 
 const sample = readFileSync(
   fileURLToPath(new URL('../.factory/fixtures/sample-600-id.txt', import.meta.url)),
@@ -33,7 +34,10 @@ const copied = (page: Page) =>
   page.evaluate(() => (window as unknown as { __copied: string[] }).__copied);
 
 async function typeNote(page: Page, text: string) {
+  await backToWriting(page);
   await page.locator('textarea#note').fill(text);
+  // The pages and their copy buttons are in the preview view (M1-T15).
+  await openPreview(page);
   await expect(page.locator('canvas.page-canvas').first()).toBeVisible();
   await expect
     .poll(
@@ -70,9 +74,17 @@ test('a page over 1,000 characters shows a notice and copies at most 1,000, endi
 }) => {
   await stubClipboard(page, 'record');
   await page.goto('/');
+  // The size picker is in the preview view, which opens once there's text.
+  await typeNote(page, 'ii');
   await page.getByRole('button', { name: id['size.9:16.name'] }).click();
   // Narrow characters fit far more than 1,000 characters on a 9:16 page.
   await typeNote(page, 'ii '.repeat(1200).trim());
+  await expect
+    .poll(
+      async () =>
+        (await page.locator('canvas.page-canvas').first().getAttribute('aria-label'))?.length,
+    )
+    .toBeGreaterThan(1000);
 
   const pageText =
     (await page.locator('canvas.page-canvas').first().getAttribute('aria-label')) ?? '';
@@ -109,7 +121,9 @@ test('the copy button and its messages follow the language', async ({ page }) =>
   await stubClipboard(page, 'record');
   await page.goto('/');
   await typeNote(page, 'Halo dunia.');
+  await openMenu(page);
   await page.getByRole('button', { name: id['lang.en.name'] }).click();
+  await openPreview(page);
   const button = page.locator('.copy-alt-button').first();
   await expect(button).toHaveText(en['alt.copy']);
   await button.click();

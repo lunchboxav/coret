@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import en from '../src/i18n/en.json' with { type: 'json' };
 import id from '../src/i18n/id.json' with { type: 'json' };
+import { backToWriting, openMenu, openPreview } from './helpers';
 
 // These tests read the exported images back with fetch(blob:), which the page's
 // connect-src 'none' blocks. They serve the page without its policy meta tag
@@ -86,8 +87,27 @@ for (const [name, text] of [
       page,
     }) => {
       await page.goto('/');
+      // The size picker is in the preview view (M1-T15), which opens once there's text.
+      // Pick the size on a one-character note first, so the long text is laid out and
+      // exported only once, at this size, as before T15.
+      await page.locator('textarea#note').fill('.');
+      await openPreview(page);
       await page.getByRole('button', { name: id[size.key] }).click();
+      await backToWriting(page);
       await page.locator('textarea#note').fill(text);
+      // Wait for the pages to show this text, not the placeholder (L-2026-12-10-01).
+      await expect
+        .poll(async () =>
+          (
+            await page
+              .locator('canvas.page-canvas')
+              .evaluateAll((cs) => cs.map((c) => c.getAttribute('aria-label') ?? ''))
+          )
+            .join('')
+            .replace(/\s+/g, ''),
+        )
+        .toBe(text.replace(/\s+/g, ''));
+      await openPreview(page);
       await expect
         .poll(async () => page.locator('canvas.page-canvas').first().getAttribute('height'))
         .toBe(String(size.height));
@@ -120,11 +140,13 @@ test('when making an image fails, shows an error in the current language, keeps 
     };
   });
   await page.goto('/');
+  await openMenu(page);
   await page.getByRole('button', { name: id['lang.en.name'] }).click();
   await page.evaluate(() => {
     (window as unknown as { __failToBlob: number }).__failToBlob = 1;
   });
   await page.locator('textarea#note').fill(sample);
+  await openPreview(page);
 
   const alert = page.getByRole('alert');
   await expect(alert).toContainText(en['export.error']);
@@ -150,6 +172,7 @@ test('shows the error in Bahasa Indonesia by default', async ({ page }) => {
   });
   await page.goto('/');
   await page.locator('textarea#note').fill('Halo dunia.');
+  await openPreview(page);
   await expect(page.getByRole('alert')).toContainText(id['export.error']);
   await expect(page.getByRole('button', { name: id['export.retry'] })).toBeVisible();
 });

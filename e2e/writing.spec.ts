@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import id from '../src/i18n/id.json' with { type: 'json' };
+import { openPreview } from './helpers';
 
 const sample = readFileSync(
   fileURLToPath(new URL('../.factory/fixtures/sample-600-id.txt', import.meta.url)),
@@ -33,9 +34,16 @@ test.describe('writing screen', () => {
       'placeholder',
       id['note.placeholder'],
     );
-    await expect(page.getByText(id['app.tagline'])).toBeVisible();
-    await expect(page.getByText(id['app.privacy'])).toBeVisible();
+    // M1-T15 removed the visible title and tagline; the tagline stays as the meta description.
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      id['app.tagline'],
+    );
     await expect(page.locator('label[for="note"]')).toHaveText(id['note.label']);
+    // The privacy line moved to the preview view, which opens once there's text.
+    await page.locator('textarea#note').fill('Halo');
+    await openPreview(page);
+    await expect(page.getByText(id['app.privacy'])).toBeVisible();
   });
 
   test('keeps all of a pasted sample, blank lines included', async ({ page }) => {

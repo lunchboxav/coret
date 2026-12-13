@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import id from '../src/i18n/id.json' with { type: 'json' };
+import { openPreview } from './helpers';
 
 const sample = readFileSync(
   fileURLToPath(new URL('../.factory/fixtures/sample-600-id.txt', import.meta.url)),
@@ -76,7 +77,8 @@ test('the full flow sends no part of the text anywhere, talks only to its own or
   const pages = Number(await preview.getAttribute('data-page-count'));
   expect(pages).toBeGreaterThan(1);
 
-  // Download every page.
+  // Download every page, from the preview view (M1-T15).
+  await openPreview(page);
   const downloads: string[] = [];
   page.on('download', (d) => downloads.push(d.suggestedFilename()));
   await page.getByRole('button', { name: id['share.download'] }).click();
