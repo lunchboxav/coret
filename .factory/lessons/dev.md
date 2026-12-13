@@ -97,3 +97,19 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-13-dev-1.md
 - rule: When a control moves behind a view that needs text to open, pick the size or look on a one-character note before filling the long text, then wait until the canvases' aria-labels show the long text. Don't fill first and switch after.
 - why: In M1-T15a, filling the emoji list and then switching to 9:16 laid out and exported it twice, and the WebKit export test hit its 30 s limit.
+
+## L-2026-12-13-03
+- role: dev
+- scope: candidate
+- trigger: self
+- evidence: runs/2026-12-13-dev-2.md
+- rule: When React state mirrors a DOM element React doesn't own (such as a static textarea), read it with `useSyncExternalStore` (subscribe to its events, snapshot its value), not with `useState` plus a listener added in an effect.
+- why: In M1-T15a, text set between the first render and the effect adding its listener never reached state. The preview button stayed `aria-disabled` with text in the field, which showed up in T15b as a 30 s WebKit e2e timeout.
+
+## L-2026-12-13-04
+- role: dev
+- scope: candidate
+- trigger: self
+- evidence: runs/2026-12-13-dev-2.md
+- rule: For a "never flashes X" fix, record every animation frame in the page with requestAnimationFrame until the end state shows, and run the test once with the fix turned off to prove it fails.
+- why: The T15a empty-message flash lasted about 0.2 s, so a normal Playwright wait would pass whether or not it happened. The frame recorder caught 22 bad frames on the old behaviour.
