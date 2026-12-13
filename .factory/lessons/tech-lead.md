@@ -49,3 +49,11 @@ Format: factory-roles/protocol/lesson.md. Newest at the bottom.
 - evidence: runs/2026-12-11-qa-3.md, runs/2026-12-11-tech-lead-5.md
 - rule: When a check script starts its own server, the plan and the review must make sure it only measures that server. The script stops if the server exits, and it checks that the response is the app's own page. Hard-coded ports are a correctness risk, not a style note.
 - why: I approved PR #67 and called the hard-coded `--strictPort` 4174 only a shared-box nuisance. QA showed that when another server holds 4174, vite exits, but `npm run perf` still scores the other page 100 and exits 0. That is a false pass.
+
+## L-2026-12-13-01
+- role: tech-lead
+- scope: local
+- trigger: self
+- evidence: runs/2026-12-13-tech-lead-2.md
+- rule: When a plan describes a popup control, name the ARIA pattern on purpose. Use a disclosure button (`aria-expanded` and `aria-controls`) for a panel of ordinary buttons. Use `aria-haspopup="menu"` only together with `role="menu"` items and arrow-key handling.
+- why: My M1-T15 plan asked for `aria-haspopup="menu"` on a panel that holds plain buttons, and Dev followed it in PR #77. Screen readers would announce a menu that isn't there. I caught it in review and moved the fix to T15b.
