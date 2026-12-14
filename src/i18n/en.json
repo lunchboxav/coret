@@ -38,5 +38,7 @@
   "look.hijau": "Green",
   "menu.label": "Menu",
   "preview.open": "Preview & share",
-  "preview.back": "Back to writing"
+  "preview.back": "Back to writing",
+  "count.pages.one": "1 page",
+  "count.pages.other": "{n} pages"
 }

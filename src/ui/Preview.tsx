@@ -22,9 +22,15 @@ interface Props {
   lang: Lang;
   name: string;
   look: Look;
+  /** True while the preview view is showing. */
+  active: boolean;
+  /** Told the page total after every layout, for the writing screen's page count (W3). */
+  onPageCount?: (count: number) => void;
 }
 
 interface LayoutResult {
+  /** The note text these pages were laid out from. */
+  text: string;
   pages: Page[];
   size: PageSize;
   typography: Typography;
@@ -42,10 +48,11 @@ interface Exported {
 }
 
 /** Follows the note field and shows every page, drawn at full size and shrunk with CSS. */
-export function Preview({ size, lang, name, look }: Props) {
+export function Preview({ size, lang, name, look, active, onPageCount }: Props) {
   const [text, setText] = useState(noteValue);
   // Pages and the size they were laid out for change together, so a page is never drawn at a size it wasn't split for.
   const [result, setResult] = useState<LayoutResult>({
+    text: '',
     pages: [],
     size,
     typography: { fontSize: 44, lineHeight: 66 },
@@ -78,6 +85,7 @@ export function Preview({ size, lang, name, look }: Props) {
       if (!cancelled) {
         const fit = fitText(text, size, measureText);
         setResult({
+          text,
           pages: fit.pages,
           size,
           typography: { fontSize: fit.fontSize, lineHeight: fit.lineHeight },
@@ -120,6 +128,22 @@ export function Preview({ size, lang, name, look }: Props) {
     };
   }, [result, lang, name, look, attempt]);
 
+  // Opening the view right after a paste shouldn't wait out the typing delay: pick up
+  // the note's text in the same render that shows the view.
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (active) setText(noteValue());
+  }
+
+  useEffect(() => {
+    onPageCount?.(result.pages.length);
+  }, [result, onPageCount]);
+
+  // Shown, but the pages are from an older text (or none yet): show nothing rather than
+  // the empty message or the old pages, until the new layout is in (QA note on #77).
+  const pending = active && result.text !== text && text.trim() !== '';
+
   const current =
     exported &&
     exported.from === result &&
@@ -129,19 +153,27 @@ export function Preview({ size, lang, name, look }: Props) {
     exported.attempt === attempt
       ? exported
       : null;
-  const exportState =
-    pages.length === 0 ? 'empty' : !current ? 'working' : current.images ? 'ready' : 'error';
+  const exportState = pending
+    ? 'working'
+    : pages.length === 0
+      ? 'empty'
+      : !current
+        ? 'working'
+        : current.images
+          ? 'ready'
+          : 'error';
 
   return (
     <section
       className="preview"
       aria-label={t('preview.label')}
-      data-page-count={pages.length}
+      data-page-count={pending ? 0 : pages.length}
       data-export={exportState}
+      aria-busy={pending}
     >
-      <ShareBar pageCount={pages.length} blobs={current?.images?.blobs ?? null} />
+      {!pending && <ShareBar pageCount={pages.length} blobs={current?.images?.blobs ?? null} />}
       {exportState === 'error' && <ExportError onRetry={() => setAttempt((n) => n + 1)} />}
-      {pages.length === 0 ? (
+      {pending ? null : pages.length === 0 ? (
         <p className="preview-empty">{t('preview.empty')}</p>
       ) : (
         <ol className={`preview-pages preview-${result.size.replace(':', '-')}`}>

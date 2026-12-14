@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import en from './en.json';
 import id from './id.json';
-import { getLocale, setLocale, t } from './index';
+import { getLocale, pageCount, setLocale, t } from './index';
 
 describe('translations', () => {
   it('has every Indonesian key in English', () => {
@@ -38,6 +38,23 @@ describe('writing-first strings (M1-T15)', () => {
     expect(en['preview.back']).toBe('Back to writing');
     expect(id['menu.label']).toBe('Menu');
     expect(en['menu.label']).toBe('Menu');
+  });
+});
+
+describe('pageCount()', () => {
+  afterEach(() => setLocale('id'));
+
+  it('reads "n halaman" in Bahasa Indonesia', () => {
+    expect(pageCount(1)).toBe('1 halaman');
+    expect(pageCount(3)).toBe('3 halaman');
+    expect(pageCount(25)).toBe('25 halaman');
+  });
+
+  it('reads "1 page" and "n pages" in English', () => {
+    setLocale('en');
+    expect(pageCount(1)).toBe('1 page');
+    expect(pageCount(2)).toBe('2 pages');
+    expect(pageCount(25)).toBe('25 pages');
   });
 });
 

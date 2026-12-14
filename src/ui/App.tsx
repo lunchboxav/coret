@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { clearDraft, loadDraft, saveDraft } from '../anon/draft';
 import {
   capName,
@@ -32,6 +40,14 @@ applyLang(initialLang);
 type View = 'write' | 'preview';
 
 const hasText = (value: string) => value.trim() !== '';
+
+function subscribeToNote(onChange: () => void): () => void {
+  const note = noteField();
+  note?.addEventListener('input', onChange);
+  return () => note?.removeEventListener('input', onChange);
+}
+
+const noteHasTextNow = () => hasText(noteField()?.value ?? '');
 
 // The view is never saved: a reload, even with the preview open, starts on the writing view.
 if (history.state !== null) history.replaceState(null, '');
@@ -74,19 +90,20 @@ export function App() {
 
   // M1-T15: two views in one page (decisions/2026-12-13-writing-preview-views.md).
   const [view, setView] = useState<View>('write');
-  const [noteHasText, setNoteHasText] = useState(() => hasText(noteField()?.value ?? ''));
+  // Read straight from the field, so text typed between the first render and the
+  // listener being added still enables the button (seen as a WebKit e2e timeout in T15b).
+  const noteHasText = useSyncExternalStore(subscribeToNote, noteHasTextNow);
   const [showHint, setShowHint] = useState(false);
+  // Pages in the latest layout, reported by Preview, so the bar's count always equals the preview.
+  const [pageCount, setPageCount] = useState(0);
   const backRef = useRef<HTMLButtonElement>(null);
   const selection = useRef<{ start: number; end: number } | null>(null);
 
-  // Registered before the draft restore below, so a restored draft also enables the button.
+  // Any input hides the "write something first" hint.
   useEffect(() => {
     const note = noteField();
     if (!note) return;
-    const onInput = () => {
-      setNoteHasText(hasText(note.value));
-      setShowHint(false);
-    };
+    const onInput = () => setShowHint(false);
     note.addEventListener('input', onInput);
     return () => note.removeEventListener('input', onInput);
   }, []);
@@ -94,6 +111,12 @@ export function App() {
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       const state = e.state as { view?: View } | null;
+      if (state?.view === 'preview' && !hasText(noteField()?.value ?? '')) {
+        // Forward into the preview after the note was cleared: stay on writing.
+        history.replaceState(null, '');
+        setView('write');
+        return;
+      }
       setView(state?.view === 'preview' ? 'preview' : 'write');
     };
     window.addEventListener('popstate', onPop);
@@ -104,6 +127,8 @@ export function App() {
   useLayoutEffect(() => {
     const note = noteField();
     if (note) note.hidden = view !== 'write';
+    const barRoot = document.getElementById('bar-root');
+    if (barRoot) barRoot.hidden = view !== 'write';
     if (shown.current === view) return;
     shown.current = view;
     if (view === 'preview') {
@@ -189,17 +214,26 @@ export function App() {
     note.focus();
   };
 
+  // The bar renders into #bar-root, a static slot before the note in index.html. The slot
+  // holds the bar's height before the script loads, so the note doesn't move when the
+  // bar appears, and the bar comes before the note in tab order (M1-T15b).
+  const barRoot = document.getElementById('bar-root');
+  const bar = (
+    <WritingBar
+      hidden={view !== 'write'}
+      hasText={noteHasText}
+      showHint={showHint}
+      pageCount={pageCount}
+      lang={lang}
+      onLang={changeLang}
+      onClear={clearNote}
+      onPreview={openPreview}
+    />
+  );
+
   return (
     <>
-      <WritingBar
-        hidden={view !== 'write'}
-        hasText={noteHasText}
-        showHint={showHint}
-        lang={lang}
-        onLang={changeLang}
-        onClear={clearNote}
-        onPreview={openPreview}
-      />
+      {barRoot ? createPortal(bar, barRoot) : bar}
       <PreviewView
         hidden={view !== 'preview'}
         backRef={backRef}
@@ -211,6 +245,7 @@ export function App() {
         onLook={changeLook}
         name={name}
         onName={changeName}
+        onPageCount={setPageCount}
       />
     </>
   );

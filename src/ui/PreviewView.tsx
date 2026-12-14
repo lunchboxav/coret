@@ -17,6 +17,7 @@ interface Props {
   onLook: (look: Look) => void;
   name: string;
   onName: (name: string) => void;
+  onPageCount: (count: number) => void;
 }
 
 /**
@@ -25,7 +26,8 @@ interface Props {
  * share still runs inside the tap (decisions/2026-12-13-writing-preview-views.md).
  */
 export function PreviewView(props: Props) {
-  const { hidden, backRef, onBack, lang, size, onSize, look, onLook, name, onName } = props;
+  const { hidden, backRef, onBack, lang, size, onSize, look, onLook, name, onName, onPageCount } =
+    props;
   return (
     <div className="preview-view" hidden={hidden}>
       <button ref={backRef} type="button" className="button back-button" onClick={onBack}>
@@ -34,7 +36,14 @@ export function PreviewView(props: Props) {
       <SizePicker size={size} onChange={onSize} />
       <LookPicker look={look} onChange={onLook} />
       <NameField name={name} onChange={onName} />
-      <Preview size={size} lang={lang} name={name} look={look} />
+      <Preview
+        size={size}
+        lang={lang}
+        name={name}
+        look={look}
+        active={!hidden}
+        onPageCount={onPageCount}
+      />
       <p className="privacy">{t('app.privacy')}</p>
     </div>
   );
